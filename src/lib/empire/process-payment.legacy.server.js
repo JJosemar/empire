@@ -53,6 +53,28 @@ export const handler = async (req) => {
       console.error("❌ Checkout not found:", checkoutError);
       return new Response(JSON.stringify({ success: false, error: "Checkout not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
+    const offerIds = Array.isArray(selectedOffers) ? [...new Set(selectedOffers)] : [];
+    if (offerIds.length !== selectedOffers.length || offerIds.some((id) => typeof id !== "string")) {
+      return new Response(JSON.stringify({ success: false, error: "Invalid selected offers" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    let serverAmount = Number(checkout.price);
+    if (!Number.isFinite(serverAmount) || serverAmount <= 0) {
+      return new Response(JSON.stringify({ success: false, error: "Checkout price is invalid" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (offerIds.length > 0) {
+      const { data: offers, error: offersError } = await supabaseClient
+        .from("offers")
+        .select("id, price")
+        .eq("checkout_id", checkoutId)
+        .in("id", offerIds);
+      if (offersError || !offers || offers.length !== offerIds.length) {
+        return new Response(JSON.stringify({ success: false, error: "One or more offers do not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      for (const offer of offers) serverAmount += Number(offer.price);
+    }
+    if (!Number.isFinite(serverAmount) || serverAmount <= 0 || !Number.isFinite(Number(amount)) || Math.abs(Number(amount) - serverAmount) > 0.01) {
+      return new Response(JSON.stringify({ success: false, error: "Payment amount does not match checkout pricing", expectedAmount: serverAmount }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const primaryGateway = checkout.payment_gateway;
     const fallbackGateway = checkout.fallback_gateway;
     const userId = checkout.user_id;
@@ -123,7 +145,7 @@ export const handler = async (req) => {
       customer_email: customerEmail || null,
       customer_ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null,
       customer_phone: customerPhone || "900000000",
-      amount,
+      amount: serverAmount,
       method: result.gateway === "express" ? "express" : "reference",
       status: "pending",
       selected_offers: selectedOffers,
@@ -148,6 +170,7 @@ export const handler = async (req) => {
     return new Response(JSON.stringify({
       success: true,
       transactionId: result.transactionId,
+      amount: serverAmount,
       gateway: result.gateway,
       entity: result.entity,
       reference: result.reference,
