@@ -603,7 +603,7 @@ const CreateCheckout = () => {
       }
       const fileExt = file.name.split('.').pop();
       const fileName = `${user.id}-${type}-${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const filePath = `checkout-media/${user.id}/${fileName}`;
 
       const { error: uploadError, data } = await supabase.storage
         .from('uploads')
@@ -831,7 +831,7 @@ const CreateCheckout = () => {
       file = await convertImageToWebP(file);
       const fileExt = file.name.split('.').pop();
       const fileName = `${user.id}-testimonial-${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const filePath = `checkout-media/${user.id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('uploads')
