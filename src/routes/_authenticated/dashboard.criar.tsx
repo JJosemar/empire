@@ -602,12 +602,12 @@ const CreateCheckout = () => {
         file = await convertImageToWebP(file);
       }
       const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-${type}-${Date.now()}.${fileExt}`;
+      const fileName = `${user.id}-${type}-${crypto.randomUUID()}.${fileExt}`;
       const filePath = `${fileName}`;
 
       const { error: uploadError, data } = await supabase.storage
         .from('uploads')
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, file, { contentType: file.type, cacheControl: '3600', upsert: false });
 
       if (uploadError) throw uploadError;
 
@@ -830,12 +830,12 @@ const CreateCheckout = () => {
     try {
       file = await convertImageToWebP(file);
       const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}-testimonial-${Date.now()}.${fileExt}`;
+      const fileName = `${user.id}-testimonial-${crypto.randomUUID()}.${fileExt}`;
       const filePath = `${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('uploads')
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, file, { contentType: file.type, cacheControl: '3600', upsert: false });
 
       if (uploadError) throw uploadError;
 
