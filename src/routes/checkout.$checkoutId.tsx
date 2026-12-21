@@ -1,5 +1,44 @@
 import { invokeEmpire } from "@/lib/empire-invoke";
 import { createFileRoute } from "@tanstack/react-router";
+// Resolve stored uploads into temporary URLs usable by the public checkout.
+// This supports both public and private Supabase Storage buckets.
+const resolveCheckoutMediaUrl = async (value: string | null | undefined): Promise<string> => {
+  if (!value || typeof value !== "string") return "";
+  try {
+    const parsed = new URL(value);
+    const storageMarker = "/storage/v1/object/";
+    const markerIndex = parsed.pathname.indexOf(storageMarker);
+    if (markerIndex < 0) return value;
+    const objectPart = parsed.pathname.slice(markerIndex + storageMarker.length);
+    const uploadsPrefix = ["public/", "sign/", "authenticated/"].find((prefix) => objectPart.startsWith(prefix + "uploads/"));
+    if (!uploadsPrefix) return value;
+    const objectPath = decodeURIComponent(objectPart.slice(uploadsPrefix.length + "uploads/".length));
+    const { data, error } = await supabase.storage.from("uploads").createSignedUrl(objectPath, 3600);
+    if (error || !data?.signedUrl) {
+      console.warn("Could not create signed checkout media URL:", error?.message);
+      return value;
+    }
+    return data.signedUrl;
+  } catch (error) {
+    console.warn("Invalid checkout media URL:", error);
+    return value;
+  }
+};
+
+const resolveCheckoutMedia = async (checkoutData: any) => {
+  const [bannerUrl, productImageUrl, logoUrl] = await Promise.all([
+    resolveCheckoutMediaUrl(checkoutData.banner_url),
+    resolveCheckoutMediaUrl(checkoutData.product_image_url),
+    resolveCheckoutMediaUrl(checkoutData.logo_url),
+  ]);
+  return {
+    ...checkoutData,
+    banner_url: bannerUrl || checkoutData.banner_url,
+    product_image_url: productImageUrl || checkoutData.product_image_url,
+    logo_url: logoUrl || checkoutData.logo_url,
+  };
+};
+
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "@/lib/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -272,12 +311,15 @@ const PublicCheckout = () => {
         return;
       }
 
+      // Resolve Storage URLs before rendering so private uploads also appear in checkout.
+      const checkoutWithMedia = await resolveCheckoutMedia(data);
+
       // Migração: se product_type é whatsapp mas whatsapp está vazio e delivery_link tem valor, usar delivery_link
-      if (data.product_type === 'whatsapp' && !data.whatsapp && data.delivery_link) {
-        data.whatsapp = data.delivery_link;
+      if (checkoutWithMedia.product_type === 'whatsapp' && !checkoutWithMedia.whatsapp && checkoutWithMedia.delivery_link) {
+        checkoutWithMedia.whatsapp = checkoutWithMedia.delivery_link;
       }
 
-      setCheckout(data);
+      setCheckout(checkoutWithMedia);
       
       // Check if there's an offer parameter in the URL
       const offerId = searchParams.get('offer');
@@ -299,7 +341,7 @@ const PublicCheckout = () => {
           finalPrice = offer.price;
           setCurrentOffer(offer);
           // Update checkout price with offer price
-          setCheckout({ ...data, price: offer.price });
+          setCheckout({ ...checkoutWithMedia, price: offer.price });
         }
       }
       
@@ -321,7 +363,13 @@ const PublicCheckout = () => {
         .order("display_order", { ascending: true });
       
       if (bumpsData) {
-        setOrderBumps(bumpsData as any);
+        const bumpsWithMedia = await Promise.all(
+          bumpsData.map(async (bump: any) => ({
+            ...bump,
+            icon: await resolveCheckoutMediaUrl(bump.icon) || bump.icon,
+          }))
+        );
+        setOrderBumps(bumpsWithMedia as any);
       }
 
       // Load Upsells
@@ -356,7 +404,11 @@ const PublicCheckout = () => {
         .maybeSingle();
 
       if (exitPopupData) {
-        setExitPopup(exitPopupData as unknown as ExitPopupConfig);
+        const popupWithMedia = {
+          ...exitPopupData,
+          image_url: await resolveCheckoutMediaUrl(exitPopupData.image_url) || exitPopupData.image_url,
+        };
+        setExitPopup(popupWithMedia as unknown as ExitPopupConfig);
       }
 
       // Load Testimonials
@@ -368,7 +420,13 @@ const PublicCheckout = () => {
         .order("display_order", { ascending: true });
       
       if (testimonialsData) {
-        setTestimonials(testimonialsData);
+        const testimonialsWithMedia = await Promise.all(
+          testimonialsData.map(async (testimonial: any) => ({
+            ...testimonial,
+            photo: await resolveCheckoutMediaUrl(testimonial.photo) || testimonial.photo,
+          }))
+        );
+        setTestimonials(testimonialsWithMedia);
       }
 
       // Load Purchase Notifications
