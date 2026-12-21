@@ -66,6 +66,7 @@ export const handler = async (req) => {
         .from("orderbumps")
         .select("id, value")
         .eq("checkout_id", checkoutId)
+        .eq("active", true)
         .in("id", offerIds);
       if (offersError || !offers || offers.length !== offerIds.length) {
         return new Response(JSON.stringify({ success: false, error: "One or more offers do not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
