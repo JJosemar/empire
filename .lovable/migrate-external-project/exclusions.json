@@ -1,0 +1,18 @@
+[
+  {
+    "file": "20251020155136_6a3c8fae-c636-4de7-883f-9302013de88e.sql",
+    "reason": "Bucket configuration or original credentials/account record omitted"
+  },
+  {
+    "file": "20251213171805_6c2cdfce-b74f-45ee-9de7-b775f0b2bb4c.sql",
+    "reason": "Bucket configuration or original credentials/account record omitted"
+  },
+  {
+    "file": "20251224010226_51d7931b-f360-49ab-b00b-e9691d306c64.sql",
+    "reason": "Bucket configuration or original credentials/account record omitted"
+  },
+  {
+    "file": "20260203181922_0676e009-4ada-43a7-9b82-bc07f9670c29.sql",
+    "reason": "Bucket configuration or original credentials/account record omitted"
+  }
+]

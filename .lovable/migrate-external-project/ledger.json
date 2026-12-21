@@ -1,0 +1,107 @@
+[
+  {
+    "capability": "code",
+    "source": "empire-checkout-main.zip",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Import source and adapt to TanStack Start"
+  },
+  {
+    "capability": "schema",
+    "source": "empire-checkout-main.zip",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "records",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "auth identities",
+    "source": "empire-checkout-main.zip",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "authorization",
+    "source": "empire-checkout-main.zip",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "assets",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "storage objects",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "external providers",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "callbacks",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "webhooks",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "schedules",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "secrets",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "cutover",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  },
+  {
+    "capability": "verification",
+    "source": "empire-checkout-main.zip",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Inspect and migrate; no browser or functional tests requested"
+  }
+]
