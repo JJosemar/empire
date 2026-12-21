@@ -138,11 +138,11 @@ const Settings = () => {
     try {
       const optimized = await convertImageToWebP(file);
       const fileExt = optimized.name.split(".").pop();
-      const filePath = `avatars/${user.id}/${Date.now()}.${fileExt}`;
+      const filePath = `avatars/${user.id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("uploads")
-        .upload(filePath, optimized);
+        .upload(filePath, optimized, { contentType: optimized.type, cacheControl: '3600', upsert: false });
 
       if (uploadError) throw uploadError;
 
