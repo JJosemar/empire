@@ -36,11 +36,11 @@ export const handler = async (req) => {
     }
     let total = Number(checkout.stripe_price);
     if (offerIds.length > 0) {
-      const { data: offers, error: offersError } = await supabase.from("offers").select("id, price").eq("checkout_id", checkoutId).in("id", offerIds);
+      const { data: offers, error: offersError } = await supabase.from("orderbumps").select("id, value").eq("checkout_id", checkoutId).in("id", offerIds);
       if (offersError || !offers || offers.length !== offerIds.length) {
         return new Response(JSON.stringify({ error: "One or more offers do not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      for (const o of offers) total += Number(o.price);
+      for (const o of offers) total += Number(o.value);
     }
     const currency = (checkout.stripe_currency || stripeConfig.default_currency || "USD").toLowerCase();
     const amount = Math.round(total * 100);
