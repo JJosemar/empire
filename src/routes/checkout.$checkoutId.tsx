@@ -1304,14 +1304,21 @@ const PublicCheckout = () => {
 
     try {
       // Upload receipt to storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `receipts/${fileName}`;
+      const extensionByType: Record<string, string> = {
+        'application/pdf': 'pdf',
+        'image/jpeg': 'jpg',
+        'image/jpg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+      };
+      const fileExt = extensionByType[file.type];
+      if (!fileExt) throw new Error('Formato de ficheiro não suportado');
+      const filePath = 'receipts/' + crypto.randomUUID() + '.' + fileExt;
 
       console.log("📤 Uploading receipt...");
       const { error: uploadError, data } = await supabase.storage
         .from('uploads')
-        .upload(filePath, file);
+        .upload(filePath, file, { contentType: file.type, cacheControl: '3600', upsert: false });
 
       if (uploadError) throw uploadError;
 
