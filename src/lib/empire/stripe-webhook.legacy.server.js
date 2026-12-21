@@ -81,11 +81,42 @@ export const handler = async (req) => {
         console.error("No transaction_id in metadata");
         return;
       }
-      await supabase.from("transactions").update({
-        status: "approved",
-        stripe_payment_intent_id: session.payment_intent || null,
-        updated_at: new Date().toISOString()
-      }).eq("id", txId);
+      const { data: tx, error: txError } = await supabase
+        .from("transactions")
+        .select("id, checkout_id, amount, currency, status, checkouts!inner(user_id)")
+        .eq("id", txId)
+        .maybeSingle();
+      if (txError || !tx) throw new Error("Transaction for Checkout Session not found");
+      const checkoutOwnerId = tx.checkouts?.user_id;
+      const expectedAmount = Math.round(Number(tx.amount) * 100);
+      if (
+        session.metadata?.checkout_id !== tx.checkout_id ||
+        session.metadata?.user_id !== checkoutOwnerId ||
+        String(session.currency || "").toLowerCase() !== String(tx.currency || "USD").toLowerCase() ||
+        Number(session.amount_total) !== expectedAmount ||
+        session.payment_status !== "paid"
+      ) {
+        console.error("Checkout Session does not match its transaction", { transactionId: txId, sessionId: session.id });
+        throw new Error("Checkout Session data does not match transaction");
+      }
+      if (tx.status === "approved") return;
+      if (tx.status !== "pending") {
+        console.warn("Ignoring successful Checkout Session for non-pending transaction", { transactionId: txId, status: tx.status });
+        return;
+      }
+      const { data: updated, error: updateError } = await supabase
+        .from("transactions")
+        .update({
+          status: "approved",
+          stripe_payment_intent_id: session.payment_intent || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", txId)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return;
       try {
         await supabase.functions.invoke("notify-webhook", {
           body: { transactionId: txId, eventType: "purchase_confirmed" }
@@ -96,7 +127,7 @@ export const handler = async (req) => {
       try {
         await supabase.functions.invoke("create-notification", {
           body: {
-            user_id: userId,
+            user_id: checkoutOwnerId,
             type: "purchase_confirmed",
             title: "\uD83D\uDCB3 Pagamento Stripe Confirmado",
             message: `Pagamento internacional confirmado (${session.currency?.toUpperCase()} ${(session.amount_total / 100).toFixed(2)})`,
@@ -246,7 +277,7 @@ export const handler = async (req) => {
     };
     switch (event.type) {
       case "checkout.session.completed":
-        if (event.data.object.payment_status === "paid" || event.data.object.payment_status === "no_payment_required") {
+        if (event.data.object.payment_status === "paid") {
           await handleSuccess(event.data.object);
         } else {
           console.log("Checkout session completed but payment is not settled yet.");
