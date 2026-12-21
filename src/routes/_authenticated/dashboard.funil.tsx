@@ -340,7 +340,7 @@ const Funnel = () => {
       const optimized = await convertImageToWebP(file);
       const fileExt = optimized.name.split('.').pop();
       const fileName = `${user?.id}-${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `orderbumps/${fileName}`;
+      const filePath = `orderbumps/${user?.id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('uploads')
@@ -625,7 +625,7 @@ const Funnel = () => {
       const optimized = await convertImageToWebP(file);
       const fileExt = optimized.name.split('.').pop();
       const fileName = `${user?.id}-${crypto.randomUUID()}.${fileExt}`;
-      const filePath = `orderbumps/${fileName}`;
+      const filePath = `orderbumps/${user?.id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('uploads')
