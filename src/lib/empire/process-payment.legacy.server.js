@@ -6,25 +6,14 @@ const corsHeaders = {
 };
 async function callGatewayAPI(gateway, amount, supabaseClient, userId) {
   if (gateway === "clickpay") {
-    const { data: config, error: configError } = await supabaseClient.from("clickpay_config").select("*").eq("user_id", userId).eq("active", true).maybeSingle();
-    if (configError || !config) {
-      return { success: false, error: "Gateway not configured" };
-    }
-    try {
-      const isSuccess = Math.random() > 0.1;
-      if (!isSuccess) {
-        throw new Error("Gateway temporarily unavailable");
-      }
-      const reference = Math.floor(Math.random() * 900000000) + 1e8;
-      return {
-        success: true,
-        entity: "10116",
-        reference: reference.toString()
-      };
-    } catch (error) {
-      console.error(`❌ ClickPay API error: ${error.message}`);
-      return { success: false, error: error.message };
-    }
+    // ClickPay is configured as an outbound event integration elsewhere; it does
+    // not issue payment entities/references. Never fabricate a successful payment
+    // instruction. The caller may safely fall back to the checkout's own payment
+    // entity/reference below.
+    return {
+      success: false,
+      error: "ClickPay não disponibiliza geração de referências neste fluxo."
+    };
   }
   if (gateway === "paypay") {
     return {
@@ -33,25 +22,12 @@ async function callGatewayAPI(gateway, amount, supabaseClient, userId) {
     };
   }
   if (gateway === "empire") {
-    try {
-      const supabaseUrl = process.env["SUPABASE_URL"] ?? "";
-      const empireResponse = await empireFetch(`${supabaseUrl}/functions/v1/empire-pay`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env["SUPABASE_SERVICE_ROLE_KEY"]}`
-        },
-        body: JSON.stringify({ transactionId: "", amount, checkoutId: "" })
-      });
-      return {
-        success: true,
-        entity: "EMPIRE_PAY",
-        reference: "REDIRECT"
-      };
-    } catch (error) {
-      console.error(`❌ Empire Pay error: ${error.message}`);
-      return { success: false, error: error.message };
-    }
+    // Empire Pay has a dedicated redirect flow in the checkout UI. This generic
+    // reference-payment path has no valid transaction context for that gateway.
+    return {
+      success: false,
+      error: "Empire Pay requer o fluxo de redirecionamento próprio."
+    };
   }
   return { success: false, error: `Unknown gateway: ${gateway}` };
 }
