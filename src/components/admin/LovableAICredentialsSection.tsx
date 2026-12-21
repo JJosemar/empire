@@ -1,3 +1,4 @@
+import { invokeEmpire } from "@/lib/empire-invoke";
 import { useState, useEffect } from "react";
 import {
   Zap,
@@ -282,7 +283,7 @@ const LovableAICredentialsSection = () => {
 
     try {
       // Test by calling the ai-integration-assistant edge function with a simple prompt
-      const { data, error } = await supabase.functions.invoke("ai-integration-assistant", {
+      const { data, error } = await invokeEmpire("ai-integration-assistant", {
         body: {
           action: "analyze",
           userMessage: "Olá, isto é um teste de conexão.",

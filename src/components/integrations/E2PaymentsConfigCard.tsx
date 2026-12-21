@@ -1,3 +1,4 @@
+import { invokeEmpire } from "@/lib/empire-invoke";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ export const E2PaymentsConfigCard = ({ table, brand, subtitle, description, logo
     }
     setTesting(true); setTestResult(null);
     try {
-      const { data, error } = await supabase.functions.invoke("e2payments-test-connection", {
+      const { data, error } = await invokeEmpire("e2payments-test-connection", {
         body: { client_id: form.client_id.trim(), client_secret: form.client_secret.trim(), wallet_id: form.wallet_id.trim() },
       });
       if (error) throw error;
@@ -88,7 +89,7 @@ export const E2PaymentsConfigCard = ({ table, brand, subtitle, description, logo
 
   const handleSave = async () => {
     setSaving(true);
-    const { data: t } = await supabase.functions.invoke("e2payments-test-connection", {
+    const { data: t } = await invokeEmpire("e2payments-test-connection", {
       body: { client_id: form.client_id.trim(), client_secret: form.client_secret.trim(), wallet_id: form.wallet_id.trim() },
     });
     if (!t?.ok) {

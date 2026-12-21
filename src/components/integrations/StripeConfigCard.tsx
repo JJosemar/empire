@@ -1,3 +1,4 @@
+import { invokeEmpire } from "@/lib/empire-invoke";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -132,7 +133,7 @@ export const StripeConfigCard = () => {
     setTesting(true);
     setTestResult(null);
     try {
-      const { data, error } = await supabase.functions.invoke("stripe-test-connection", {
+      const { data, error } = await invokeEmpire("stripe-test-connection", {
         body: { secret_key: form.secret_key.trim() },
       });
       if (error) throw error;
@@ -169,7 +170,7 @@ export const StripeConfigCard = () => {
 
     let verification: typeof testResult = null;
     try {
-      const { data, error } = await supabase.functions.invoke("stripe-test-connection", { body: { secret_key: sk } });
+      const { data, error } = await invokeEmpire("stripe-test-connection", { body: { secret_key: sk } });
       if (error) throw error;
       verification = data;
       setTestResult(data);

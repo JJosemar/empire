@@ -10,33 +10,481 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as AdminMfaSetupRouteImport } from './routes/admin_.mfa-setup'
+import { Route as AdminMfaVerifyRouteImport } from './routes/admin_.mfa-verify'
+import { Route as CheckoutCheckoutIdRouteImport } from './routes/checkout.$checkoutId'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminApiRouteImport } from './routes/_authenticated/admin.api'
+import { Route as AuthenticatedAdminAssinaturasRouteImport } from './routes/_authenticated/admin.assinaturas'
+import { Route as AuthenticatedAdminCheckoutsRouteImport } from './routes/_authenticated/admin.checkouts'
+import { Route as AuthenticatedAdminIntegracoesRouteImport } from './routes/_authenticated/admin.integracoes'
+import { Route as AuthenticatedAdminOfertasRouteImport } from './routes/_authenticated/admin.ofertas'
+import { Route as AuthenticatedAdminRankingRouteImport } from './routes/_authenticated/admin.ranking'
+import { Route as AuthenticatedAdminSaquesRouteImport } from './routes/_authenticated/admin.saques'
+import { Route as AuthenticatedAdminTransacoesRouteImport } from './routes/_authenticated/admin.transacoes'
+import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
+import { Route as AuthenticatedAdminVendasRouteImport } from './routes/_authenticated/admin.vendas'
+import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard.index'
+import { Route as AuthenticatedDashboardConfiguracoesRouteImport } from './routes/_authenticated/dashboard.configuracoes'
+import { Route as AuthenticatedDashboardCriarRouteImport } from './routes/_authenticated/dashboard.criar'
+import { Route as AuthenticatedDashboardFunilRouteImport } from './routes/_authenticated/dashboard.funil'
+import { Route as AuthenticatedDashboardIntegracoesRouteImport } from './routes/_authenticated/dashboard.integracoes'
+import { Route as AuthenticatedDashboardPlanoRouteImport } from './routes/_authenticated/dashboard.plano'
+import { Route as AuthenticatedDashboardRelatoriosRouteImport } from './routes/_authenticated/dashboard.relatorios'
+import { Route as AuthenticatedDashboardTesteAbRouteImport } from './routes/_authenticated/dashboard.teste-ab'
+import { Route as AuthenticatedDashboardVendasRouteImport } from './routes/_authenticated/dashboard.vendas'
+import { Route as ApiEmpireServiceRouteImport } from './routes/api/empire.$service'
+import { Route as CheckoutCheckoutIdInternationalRouteImport } from './routes/checkout.$checkoutId_.international'
+import { Route as CheckoutCheckoutIdPaymentRouteImport } from './routes/checkout.$checkoutId_.payment'
+import { Route as AuthenticatedDashboardCheckoutCheckoutIdRouteImport } from './routes/_authenticated/dashboard.checkout.$checkoutId'
+import { Route as AuthenticatedDashboardIntegracoesDocsRouteImport } from './routes/_authenticated/dashboard.integracoes_.docs'
+import { Route as ApiPublicEmpireServiceRouteImport } from './routes/api/public/empire.$service'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMfaSetupRoute = AdminMfaSetupRouteImport.update({
+  id: '/admin_/mfa-setup',
+  path: '/admin/mfa-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMfaVerifyRoute = AdminMfaVerifyRouteImport.update({
+  id: '/admin_/mfa-verify',
+  path: '/admin/mfa-verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutCheckoutIdRoute = CheckoutCheckoutIdRouteImport.update({
+  id: '/checkout/$checkoutId',
+  path: '/checkout/$checkoutId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminApiRoute = AuthenticatedAdminApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAssinaturasRoute =
+  AuthenticatedAdminAssinaturasRouteImport.update({
+    id: '/assinaturas',
+    path: '/assinaturas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCheckoutsRoute =
+  AuthenticatedAdminCheckoutsRouteImport.update({
+    id: '/checkouts',
+    path: '/checkouts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminIntegracoesRoute =
+  AuthenticatedAdminIntegracoesRouteImport.update({
+    id: '/integracoes',
+    path: '/integracoes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminOfertasRoute =
+  AuthenticatedAdminOfertasRouteImport.update({
+    id: '/ofertas',
+    path: '/ofertas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminRankingRoute =
+  AuthenticatedAdminRankingRouteImport.update({
+    id: '/ranking',
+    path: '/ranking',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSaquesRoute =
+  AuthenticatedAdminSaquesRouteImport.update({
+    id: '/saques',
+    path: '/saques',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminTransacoesRoute =
+  AuthenticatedAdminTransacoesRouteImport.update({
+    id: '/transacoes',
+    path: '/transacoes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminUsuariosRoute =
+  AuthenticatedAdminUsuariosRouteImport.update({
+    id: '/usuarios',
+    path: '/usuarios',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminVendasRoute =
+  AuthenticatedAdminVendasRouteImport.update({
+    id: '/vendas',
+    path: '/vendas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardConfiguracoesRoute =
+  AuthenticatedDashboardConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardCriarRoute =
+  AuthenticatedDashboardCriarRouteImport.update({
+    id: '/criar',
+    path: '/criar',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardFunilRoute =
+  AuthenticatedDashboardFunilRouteImport.update({
+    id: '/funil',
+    path: '/funil',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardIntegracoesRoute =
+  AuthenticatedDashboardIntegracoesRouteImport.update({
+    id: '/integracoes',
+    path: '/integracoes',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardPlanoRoute =
+  AuthenticatedDashboardPlanoRouteImport.update({
+    id: '/plano',
+    path: '/plano',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardRelatoriosRoute =
+  AuthenticatedDashboardRelatoriosRouteImport.update({
+    id: '/relatorios',
+    path: '/relatorios',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardTesteAbRoute =
+  AuthenticatedDashboardTesteAbRouteImport.update({
+    id: '/teste-ab',
+    path: '/teste-ab',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardVendasRoute =
+  AuthenticatedDashboardVendasRouteImport.update({
+    id: '/vendas',
+    path: '/vendas',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const ApiEmpireServiceRoute = ApiEmpireServiceRouteImport.update({
+  id: '/api/empire/$service',
+  path: '/api/empire/$service',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutCheckoutIdInternationalRoute =
+  CheckoutCheckoutIdInternationalRouteImport.update({
+    id: '/checkout/$checkoutId_/international',
+    path: '/checkout/$checkoutId/international',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CheckoutCheckoutIdPaymentRoute =
+  CheckoutCheckoutIdPaymentRouteImport.update({
+    id: '/checkout/$checkoutId_/payment',
+    path: '/checkout/$checkoutId/payment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedDashboardCheckoutCheckoutIdRoute =
+  AuthenticatedDashboardCheckoutCheckoutIdRouteImport.update({
+    id: '/checkout/$checkoutId',
+    path: '/checkout/$checkoutId',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardIntegracoesDocsRoute =
+  AuthenticatedDashboardIntegracoesDocsRouteImport.update({
+    id: '/integracoes_/docs',
+    path: '/integracoes/docs',
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const ApiPublicEmpireServiceRoute = ApiPublicEmpireServiceRouteImport.update({
+  id: '/api/public/empire/$service',
+  path: '/api/public/empire/$service',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/login': typeof LoginRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
+  '/admin/mfa-verify': typeof AdminMfaVerifyRoute
+  '/checkout/$checkoutId': typeof CheckoutCheckoutIdRoute
+  '/admin/api': typeof AuthenticatedAdminApiRoute
+  '/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
+  '/admin/checkouts': typeof AuthenticatedAdminCheckoutsRoute
+  '/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
+  '/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
+  '/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/admin/saques': typeof AuthenticatedAdminSaquesRoute
+  '/admin/transacoes': typeof AuthenticatedAdminTransacoesRoute
+  '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/dashboard/configuracoes': typeof AuthenticatedDashboardConfiguracoesRoute
+  '/dashboard/criar': typeof AuthenticatedDashboardCriarRoute
+  '/dashboard/funil': typeof AuthenticatedDashboardFunilRoute
+  '/dashboard/integracoes': typeof AuthenticatedDashboardIntegracoesRoute
+  '/dashboard/plano': typeof AuthenticatedDashboardPlanoRoute
+  '/dashboard/relatorios': typeof AuthenticatedDashboardRelatoriosRoute
+  '/dashboard/teste-ab': typeof AuthenticatedDashboardTesteAbRoute
+  '/dashboard/vendas': typeof AuthenticatedDashboardVendasRoute
+  '/api/empire/$service': typeof ApiEmpireServiceRoute
+  '/checkout/$checkoutId/international': typeof CheckoutCheckoutIdInternationalRoute
+  '/checkout/$checkoutId/payment': typeof CheckoutCheckoutIdPaymentRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/checkout/$checkoutId': typeof AuthenticatedDashboardCheckoutCheckoutIdRoute
+  '/dashboard/integracoes/docs': typeof AuthenticatedDashboardIntegracoesDocsRoute
+  '/api/public/empire/$service': typeof ApiPublicEmpireServiceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/login': typeof LoginRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/mfa-setup': typeof AdminMfaSetupRoute
+  '/admin/mfa-verify': typeof AdminMfaVerifyRoute
+  '/checkout/$checkoutId': typeof CheckoutCheckoutIdRoute
+  '/admin/api': typeof AuthenticatedAdminApiRoute
+  '/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
+  '/admin/checkouts': typeof AuthenticatedAdminCheckoutsRoute
+  '/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
+  '/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
+  '/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/admin/saques': typeof AuthenticatedAdminSaquesRoute
+  '/admin/transacoes': typeof AuthenticatedAdminTransacoesRoute
+  '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/dashboard/configuracoes': typeof AuthenticatedDashboardConfiguracoesRoute
+  '/dashboard/criar': typeof AuthenticatedDashboardCriarRoute
+  '/dashboard/funil': typeof AuthenticatedDashboardFunilRoute
+  '/dashboard/integracoes': typeof AuthenticatedDashboardIntegracoesRoute
+  '/dashboard/plano': typeof AuthenticatedDashboardPlanoRoute
+  '/dashboard/relatorios': typeof AuthenticatedDashboardRelatoriosRoute
+  '/dashboard/teste-ab': typeof AuthenticatedDashboardTesteAbRoute
+  '/dashboard/vendas': typeof AuthenticatedDashboardVendasRoute
+  '/api/empire/$service': typeof ApiEmpireServiceRoute
+  '/checkout/$checkoutId/international': typeof CheckoutCheckoutIdInternationalRoute
+  '/checkout/$checkoutId/payment': typeof CheckoutCheckoutIdPaymentRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/dashboard': typeof AuthenticatedDashboardIndexRoute
+  '/dashboard/checkout/$checkoutId': typeof AuthenticatedDashboardCheckoutCheckoutIdRoute
+  '/dashboard/integracoes/docs': typeof AuthenticatedDashboardIntegracoesDocsRoute
+  '/api/public/empire/$service': typeof ApiPublicEmpireServiceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/login': typeof LoginRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
+  '/admin_/login': typeof AdminLoginRoute
+  '/admin_/mfa-setup': typeof AdminMfaSetupRoute
+  '/admin_/mfa-verify': typeof AdminMfaVerifyRoute
+  '/checkout/$checkoutId': typeof CheckoutCheckoutIdRoute
+  '/_authenticated/admin/api': typeof AuthenticatedAdminApiRoute
+  '/_authenticated/admin/assinaturas': typeof AuthenticatedAdminAssinaturasRoute
+  '/_authenticated/admin/checkouts': typeof AuthenticatedAdminCheckoutsRoute
+  '/_authenticated/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
+  '/_authenticated/admin/ofertas': typeof AuthenticatedAdminOfertasRoute
+  '/_authenticated/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/_authenticated/admin/saques': typeof AuthenticatedAdminSaquesRoute
+  '/_authenticated/admin/transacoes': typeof AuthenticatedAdminTransacoesRoute
+  '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/_authenticated/admin/vendas': typeof AuthenticatedAdminVendasRoute
+  '/_authenticated/dashboard/configuracoes': typeof AuthenticatedDashboardConfiguracoesRoute
+  '/_authenticated/dashboard/criar': typeof AuthenticatedDashboardCriarRoute
+  '/_authenticated/dashboard/funil': typeof AuthenticatedDashboardFunilRoute
+  '/_authenticated/dashboard/integracoes': typeof AuthenticatedDashboardIntegracoesRoute
+  '/_authenticated/dashboard/plano': typeof AuthenticatedDashboardPlanoRoute
+  '/_authenticated/dashboard/relatorios': typeof AuthenticatedDashboardRelatoriosRoute
+  '/_authenticated/dashboard/teste-ab': typeof AuthenticatedDashboardTesteAbRoute
+  '/_authenticated/dashboard/vendas': typeof AuthenticatedDashboardVendasRoute
+  '/api/empire/$service': typeof ApiEmpireServiceRoute
+  '/checkout/$checkoutId_/international': typeof CheckoutCheckoutIdInternationalRoute
+  '/checkout/$checkoutId_/payment': typeof CheckoutCheckoutIdPaymentRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
+  '/_authenticated/dashboard/checkout/$checkoutId': typeof AuthenticatedDashboardCheckoutCheckoutIdRoute
+  '/_authenticated/dashboard/integracoes_/docs': typeof AuthenticatedDashboardIntegracoesDocsRoute
+  '/api/public/empire/$service': typeof ApiPublicEmpireServiceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/login'
+    | '/admin'
+    | '/dashboard'
+    | '/admin/login'
+    | '/admin/mfa-setup'
+    | '/admin/mfa-verify'
+    | '/checkout/$checkoutId'
+    | '/admin/api'
+    | '/admin/assinaturas'
+    | '/admin/checkouts'
+    | '/admin/integracoes'
+    | '/admin/ofertas'
+    | '/admin/ranking'
+    | '/admin/saques'
+    | '/admin/transacoes'
+    | '/admin/usuarios'
+    | '/admin/vendas'
+    | '/dashboard/configuracoes'
+    | '/dashboard/criar'
+    | '/dashboard/funil'
+    | '/dashboard/integracoes'
+    | '/dashboard/plano'
+    | '/dashboard/relatorios'
+    | '/dashboard/teste-ab'
+    | '/dashboard/vendas'
+    | '/api/empire/$service'
+    | '/checkout/$checkoutId/international'
+    | '/checkout/$checkoutId/payment'
+    | '/admin/'
+    | '/dashboard/'
+    | '/dashboard/checkout/$checkoutId'
+    | '/dashboard/integracoes/docs'
+    | '/api/public/empire/$service'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/login'
+    | '/admin/login'
+    | '/admin/mfa-setup'
+    | '/admin/mfa-verify'
+    | '/checkout/$checkoutId'
+    | '/admin/api'
+    | '/admin/assinaturas'
+    | '/admin/checkouts'
+    | '/admin/integracoes'
+    | '/admin/ofertas'
+    | '/admin/ranking'
+    | '/admin/saques'
+    | '/admin/transacoes'
+    | '/admin/usuarios'
+    | '/admin/vendas'
+    | '/dashboard/configuracoes'
+    | '/dashboard/criar'
+    | '/dashboard/funil'
+    | '/dashboard/integracoes'
+    | '/dashboard/plano'
+    | '/dashboard/relatorios'
+    | '/dashboard/teste-ab'
+    | '/dashboard/vendas'
+    | '/api/empire/$service'
+    | '/checkout/$checkoutId/international'
+    | '/checkout/$checkoutId/payment'
+    | '/admin'
+    | '/dashboard'
+    | '/dashboard/checkout/$checkoutId'
+    | '/dashboard/integracoes/docs'
+    | '/api/public/empire/$service'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/login'
+    | '/_authenticated/admin'
+    | '/_authenticated/dashboard'
+    | '/admin_/login'
+    | '/admin_/mfa-setup'
+    | '/admin_/mfa-verify'
+    | '/checkout/$checkoutId'
+    | '/_authenticated/admin/api'
+    | '/_authenticated/admin/assinaturas'
+    | '/_authenticated/admin/checkouts'
+    | '/_authenticated/admin/integracoes'
+    | '/_authenticated/admin/ofertas'
+    | '/_authenticated/admin/ranking'
+    | '/_authenticated/admin/saques'
+    | '/_authenticated/admin/transacoes'
+    | '/_authenticated/admin/usuarios'
+    | '/_authenticated/admin/vendas'
+    | '/_authenticated/dashboard/configuracoes'
+    | '/_authenticated/dashboard/criar'
+    | '/_authenticated/dashboard/funil'
+    | '/_authenticated/dashboard/integracoes'
+    | '/_authenticated/dashboard/plano'
+    | '/_authenticated/dashboard/relatorios'
+    | '/_authenticated/dashboard/teste-ab'
+    | '/_authenticated/dashboard/vendas'
+    | '/api/empire/$service'
+    | '/checkout/$checkoutId_/international'
+    | '/checkout/$checkoutId_/payment'
+    | '/_authenticated/admin/'
+    | '/_authenticated/dashboard/'
+    | '/_authenticated/dashboard/checkout/$checkoutId'
+    | '/_authenticated/dashboard/integracoes_/docs'
+    | '/api/public/empire/$service'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  LoginRoute: typeof LoginRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminMfaSetupRoute: typeof AdminMfaSetupRoute
+  AdminMfaVerifyRoute: typeof AdminMfaVerifyRoute
+  CheckoutCheckoutIdRoute: typeof CheckoutCheckoutIdRoute
+  ApiEmpireServiceRoute: typeof ApiEmpireServiceRoute
+  CheckoutCheckoutIdInternationalRoute: typeof CheckoutCheckoutIdInternationalRoute
+  CheckoutCheckoutIdPaymentRoute: typeof CheckoutCheckoutIdPaymentRoute
+  ApiPublicEmpireServiceRoute: typeof ApiPublicEmpireServiceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +496,350 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/mfa-setup': {
+      id: '/admin_/mfa-setup'
+      path: '/admin/mfa-setup'
+      fullPath: '/admin/mfa-setup'
+      preLoaderRoute: typeof AdminMfaSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/mfa-verify': {
+      id: '/admin_/mfa-verify'
+      path: '/admin/mfa-verify'
+      fullPath: '/admin/mfa-verify'
+      preLoaderRoute: typeof AdminMfaVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/$checkoutId': {
+      id: '/checkout/$checkoutId'
+      path: '/checkout/$checkoutId'
+      fullPath: '/checkout/$checkoutId'
+      preLoaderRoute: typeof CheckoutCheckoutIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/api': {
+      id: '/_authenticated/admin/api'
+      path: '/api'
+      fullPath: '/admin/api'
+      preLoaderRoute: typeof AuthenticatedAdminApiRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/assinaturas': {
+      id: '/_authenticated/admin/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/admin/assinaturas'
+      preLoaderRoute: typeof AuthenticatedAdminAssinaturasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/checkouts': {
+      id: '/_authenticated/admin/checkouts'
+      path: '/checkouts'
+      fullPath: '/admin/checkouts'
+      preLoaderRoute: typeof AuthenticatedAdminCheckoutsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/integracoes': {
+      id: '/_authenticated/admin/integracoes'
+      path: '/integracoes'
+      fullPath: '/admin/integracoes'
+      preLoaderRoute: typeof AuthenticatedAdminIntegracoesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ofertas': {
+      id: '/_authenticated/admin/ofertas'
+      path: '/ofertas'
+      fullPath: '/admin/ofertas'
+      preLoaderRoute: typeof AuthenticatedAdminOfertasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ranking': {
+      id: '/_authenticated/admin/ranking'
+      path: '/ranking'
+      fullPath: '/admin/ranking'
+      preLoaderRoute: typeof AuthenticatedAdminRankingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/saques': {
+      id: '/_authenticated/admin/saques'
+      path: '/saques'
+      fullPath: '/admin/saques'
+      preLoaderRoute: typeof AuthenticatedAdminSaquesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/transacoes': {
+      id: '/_authenticated/admin/transacoes'
+      path: '/transacoes'
+      fullPath: '/admin/transacoes'
+      preLoaderRoute: typeof AuthenticatedAdminTransacoesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/usuarios': {
+      id: '/_authenticated/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AuthenticatedAdminUsuariosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/vendas': {
+      id: '/_authenticated/admin/vendas'
+      path: '/vendas'
+      fullPath: '/admin/vendas'
+      preLoaderRoute: typeof AuthenticatedAdminVendasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/dashboard/': {
+      id: '/_authenticated/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/configuracoes': {
+      id: '/_authenticated/dashboard/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/dashboard/configuracoes'
+      preLoaderRoute: typeof AuthenticatedDashboardConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/criar': {
+      id: '/_authenticated/dashboard/criar'
+      path: '/criar'
+      fullPath: '/dashboard/criar'
+      preLoaderRoute: typeof AuthenticatedDashboardCriarRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/funil': {
+      id: '/_authenticated/dashboard/funil'
+      path: '/funil'
+      fullPath: '/dashboard/funil'
+      preLoaderRoute: typeof AuthenticatedDashboardFunilRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/integracoes': {
+      id: '/_authenticated/dashboard/integracoes'
+      path: '/integracoes'
+      fullPath: '/dashboard/integracoes'
+      preLoaderRoute: typeof AuthenticatedDashboardIntegracoesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/plano': {
+      id: '/_authenticated/dashboard/plano'
+      path: '/plano'
+      fullPath: '/dashboard/plano'
+      preLoaderRoute: typeof AuthenticatedDashboardPlanoRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/relatorios': {
+      id: '/_authenticated/dashboard/relatorios'
+      path: '/relatorios'
+      fullPath: '/dashboard/relatorios'
+      preLoaderRoute: typeof AuthenticatedDashboardRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/teste-ab': {
+      id: '/_authenticated/dashboard/teste-ab'
+      path: '/teste-ab'
+      fullPath: '/dashboard/teste-ab'
+      preLoaderRoute: typeof AuthenticatedDashboardTesteAbRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/vendas': {
+      id: '/_authenticated/dashboard/vendas'
+      path: '/vendas'
+      fullPath: '/dashboard/vendas'
+      preLoaderRoute: typeof AuthenticatedDashboardVendasRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/api/empire/$service': {
+      id: '/api/empire/$service'
+      path: '/api/empire/$service'
+      fullPath: '/api/empire/$service'
+      preLoaderRoute: typeof ApiEmpireServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/$checkoutId_/international': {
+      id: '/checkout/$checkoutId_/international'
+      path: '/checkout/$checkoutId/international'
+      fullPath: '/checkout/$checkoutId/international'
+      preLoaderRoute: typeof CheckoutCheckoutIdInternationalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/$checkoutId_/payment': {
+      id: '/checkout/$checkoutId_/payment'
+      path: '/checkout/$checkoutId/payment'
+      fullPath: '/checkout/$checkoutId/payment'
+      preLoaderRoute: typeof CheckoutCheckoutIdPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard/checkout/$checkoutId': {
+      id: '/_authenticated/dashboard/checkout/$checkoutId'
+      path: '/checkout/$checkoutId'
+      fullPath: '/dashboard/checkout/$checkoutId'
+      preLoaderRoute: typeof AuthenticatedDashboardCheckoutCheckoutIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/_authenticated/dashboard/integracoes_/docs': {
+      id: '/_authenticated/dashboard/integracoes_/docs'
+      path: '/integracoes/docs'
+      fullPath: '/dashboard/integracoes/docs'
+      preLoaderRoute: typeof AuthenticatedDashboardIntegracoesDocsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    '/api/public/empire/$service': {
+      id: '/api/public/empire/$service'
+      path: '/api/public/empire/$service'
+      fullPath: '/api/public/empire/$service'
+      preLoaderRoute: typeof ApiPublicEmpireServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminApiRoute: typeof AuthenticatedAdminApiRoute
+  AuthenticatedAdminAssinaturasRoute: typeof AuthenticatedAdminAssinaturasRoute
+  AuthenticatedAdminCheckoutsRoute: typeof AuthenticatedAdminCheckoutsRoute
+  AuthenticatedAdminIntegracoesRoute: typeof AuthenticatedAdminIntegracoesRoute
+  AuthenticatedAdminOfertasRoute: typeof AuthenticatedAdminOfertasRoute
+  AuthenticatedAdminRankingRoute: typeof AuthenticatedAdminRankingRoute
+  AuthenticatedAdminSaquesRoute: typeof AuthenticatedAdminSaquesRoute
+  AuthenticatedAdminTransacoesRoute: typeof AuthenticatedAdminTransacoesRoute
+  AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
+  AuthenticatedAdminVendasRoute: typeof AuthenticatedAdminVendasRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminApiRoute: AuthenticatedAdminApiRoute,
+  AuthenticatedAdminAssinaturasRoute: AuthenticatedAdminAssinaturasRoute,
+  AuthenticatedAdminCheckoutsRoute: AuthenticatedAdminCheckoutsRoute,
+  AuthenticatedAdminIntegracoesRoute: AuthenticatedAdminIntegracoesRoute,
+  AuthenticatedAdminOfertasRoute: AuthenticatedAdminOfertasRoute,
+  AuthenticatedAdminRankingRoute: AuthenticatedAdminRankingRoute,
+  AuthenticatedAdminSaquesRoute: AuthenticatedAdminSaquesRoute,
+  AuthenticatedAdminTransacoesRoute: AuthenticatedAdminTransacoesRoute,
+  AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
+  AuthenticatedAdminVendasRoute: AuthenticatedAdminVendasRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardConfiguracoesRoute: typeof AuthenticatedDashboardConfiguracoesRoute
+  AuthenticatedDashboardCriarRoute: typeof AuthenticatedDashboardCriarRoute
+  AuthenticatedDashboardFunilRoute: typeof AuthenticatedDashboardFunilRoute
+  AuthenticatedDashboardIntegracoesRoute: typeof AuthenticatedDashboardIntegracoesRoute
+  AuthenticatedDashboardPlanoRoute: typeof AuthenticatedDashboardPlanoRoute
+  AuthenticatedDashboardRelatoriosRoute: typeof AuthenticatedDashboardRelatoriosRoute
+  AuthenticatedDashboardTesteAbRoute: typeof AuthenticatedDashboardTesteAbRoute
+  AuthenticatedDashboardVendasRoute: typeof AuthenticatedDashboardVendasRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardCheckoutCheckoutIdRoute: typeof AuthenticatedDashboardCheckoutCheckoutIdRoute
+  AuthenticatedDashboardIntegracoesDocsRoute: typeof AuthenticatedDashboardIntegracoesDocsRoute
+}
+
+const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+  {
+    AuthenticatedDashboardConfiguracoesRoute:
+      AuthenticatedDashboardConfiguracoesRoute,
+    AuthenticatedDashboardCriarRoute: AuthenticatedDashboardCriarRoute,
+    AuthenticatedDashboardFunilRoute: AuthenticatedDashboardFunilRoute,
+    AuthenticatedDashboardIntegracoesRoute:
+      AuthenticatedDashboardIntegracoesRoute,
+    AuthenticatedDashboardPlanoRoute: AuthenticatedDashboardPlanoRoute,
+    AuthenticatedDashboardRelatoriosRoute:
+      AuthenticatedDashboardRelatoriosRoute,
+    AuthenticatedDashboardTesteAbRoute: AuthenticatedDashboardTesteAbRoute,
+    AuthenticatedDashboardVendasRoute: AuthenticatedDashboardVendasRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardCheckoutCheckoutIdRoute:
+      AuthenticatedDashboardCheckoutCheckoutIdRoute,
+    AuthenticatedDashboardIntegracoesDocsRoute:
+      AuthenticatedDashboardIntegracoesDocsRoute,
+  }
+
+const AuthenticatedDashboardRouteWithChildren =
+  AuthenticatedDashboardRoute._addFileChildren(
+    AuthenticatedDashboardRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  LoginRoute: LoginRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminMfaSetupRoute: AdminMfaSetupRoute,
+  AdminMfaVerifyRoute: AdminMfaVerifyRoute,
+  CheckoutCheckoutIdRoute: CheckoutCheckoutIdRoute,
+  ApiEmpireServiceRoute: ApiEmpireServiceRoute,
+  CheckoutCheckoutIdInternationalRoute: CheckoutCheckoutIdInternationalRoute,
+  CheckoutCheckoutIdPaymentRoute: CheckoutCheckoutIdPaymentRoute,
+  ApiPublicEmpireServiceRoute: ApiPublicEmpireServiceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

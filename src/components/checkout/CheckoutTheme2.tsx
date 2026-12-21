@@ -1,3 +1,4 @@
+import { invokeEmpire } from "@/lib/empire-invoke";
 import { useState, useEffect, useRef, useMemo, useImperativeHandle, forwardRef } from "react";
 import { useParams, useSearchParams } from "@/lib/navigation";
 import { Check, Lock, User, Mail, Phone, Zap, Loader2, Copy, Info, Upload, ShieldCheck, Star, Clock, X, MessageCircle, Shield } from "lucide-react";
@@ -39,7 +40,7 @@ const IntlStripeForm = forwardRef<IntlStripeFormHandle, {
           props.onProcessing(false);
           return;
         }
-        const { data, error: fnError } = await supabase.functions.invoke("stripe-international-intent", {
+        const { data, error: fnError } = await invokeEmpire("stripe-international-intent", {
           body: {
             checkoutId: props.checkoutId,
             customerName: props.customerName,
@@ -196,7 +197,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase.functions.invoke("stripe-international-intent", {
+        const { data, error } = await invokeEmpire("stripe-international-intent", {
           body: { checkoutId: checkout.id, keyOnly: true },
         });
         if (cancelled || error || !data?.publishableKey) return;
@@ -673,7 +674,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       if (checkout?.use_empire_pay) {
         console.log("🏦 Empire Pay active - calling edge function to create transaction and get form data");
         
-        const { data: empireData, error: empireError } = await supabase.functions.invoke('empire-pay', {
+        const { data: empireData, error: empireError } = await invokeEmpire('empire-pay', {
           body: { 
             amount: totalAmount, 
             checkoutId: checkout.id,
@@ -709,7 +710,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       }
 
       // Process payment via edge function (bypasses RLS)
-      const { data: paymentResult, error: paymentError } = await supabase.functions.invoke('process-payment', {
+      const { data: paymentResult, error: paymentError } = await invokeEmpire('process-payment', {
         body: {
           checkoutId: checkout.id,
           customerName: customerData.name,
@@ -838,7 +839,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       console.log(`   Expected Reference/Phone: ${validationReference}`);
       console.log(`   Expected Entity: ${validationEntity}`);
 
-      const { data: validationData, error: validationError } = await supabase.functions.invoke(functionName, {
+      const { data: validationData, error: validationError } = await invokeEmpire(functionName, {
         body: {
           fileUrl: publicUrl,
           expectedAmount: paymentData.totalAmount || totalAmount,
@@ -892,7 +893,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
         try {
           // Run webhook + Facebook CAPI in parallel, AWAIT both before redirect
           await Promise.allSettled([
-            supabase.functions.invoke('notify-webhook', {
+            invokeEmpire('notify-webhook', {
               body: {
                 receiptId: validationData.receiptId,
                 transactionId: lastTransactionId,
@@ -901,7 +902,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
             }).then(res => {
               console.log("✅ notify-webhook (purchase_confirmed) completed:", res.data);
             }),
-            supabase.functions.invoke('send-facebook-conversion', {
+            invokeEmpire('send-facebook-conversion', {
               body: {
                 receiptId: validationData.receiptId,
                 eventId,

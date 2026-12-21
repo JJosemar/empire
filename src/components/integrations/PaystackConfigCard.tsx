@@ -1,3 +1,4 @@
+import { invokeEmpire } from "@/lib/empire-invoke";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,7 @@ export const PaystackConfigCard = () => {
     }
     setTesting(true); setTestResult(null);
     try {
-      const { data, error } = await supabase.functions.invoke("paystack-test-connection", { body: { secret_key: form.secret_key.trim() } });
+      const { data, error } = await invokeEmpire("paystack-test-connection", { body: { secret_key: form.secret_key.trim() } });
       if (error) throw error;
       setTestResult(data);
       if (data?.ok) toast({ title: "✅ Paystack OK", description: `Modo: ${data.mode} · Moedas: ${(data.currencies || []).join(", ") || "—"}` });
@@ -100,7 +101,7 @@ export const PaystackConfigCard = () => {
       return;
     }
     setSaving(true);
-    const { data: t } = await supabase.functions.invoke("paystack-test-connection", { body: { secret_key: sk } });
+    const { data: t } = await invokeEmpire("paystack-test-connection", { body: { secret_key: sk } });
     if (!t?.ok) {
       setSaving(false);
       toast({ title: "Credenciais rejeitadas", description: t?.error || "Chave não aceite.", variant: "destructive" });

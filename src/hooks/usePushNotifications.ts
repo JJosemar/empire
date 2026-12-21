@@ -125,7 +125,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       }
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/register-push-subscription`,
+        `/api/empire/register-push-subscription`,
         {
           method: 'POST',
           headers: {

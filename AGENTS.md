@@ -45,3 +45,8 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Empire import architecture
+- Preserve the imported Empire screens in native TanStack file routes and keep original public URLs, so existing checkout links remain usable.
+- Cloud owns application data and accounts; do not reconnect imported code to the old project or embed source credentials.
+- Imported Deno service algorithms are transpiled to Worker-compatible JavaScript under src/lib/empire, with authentication and dispatch in typed server modules; this retains their behavior without a Deno runtime.
