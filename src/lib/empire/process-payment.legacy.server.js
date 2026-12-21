@@ -63,14 +63,14 @@ export const handler = async (req) => {
     }
     if (offerIds.length > 0) {
       const { data: offers, error: offersError } = await supabaseClient
-        .from("offers")
-        .select("id, price")
+        .from("orderbumps")
+        .select("id, value")
         .eq("checkout_id", checkoutId)
         .in("id", offerIds);
       if (offersError || !offers || offers.length !== offerIds.length) {
         return new Response(JSON.stringify({ success: false, error: "One or more offers do not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      for (const offer of offers) serverAmount += Number(offer.price);
+      for (const offer of offers) serverAmount += Number(offer.value);
     }
     if (!Number.isFinite(serverAmount) || serverAmount <= 0 || !Number.isFinite(Number(amount)) || Math.abs(Number(amount) - serverAmount) > 0.01) {
       return new Response(JSON.stringify({ success: false, error: "Payment amount does not match checkout pricing", expectedAmount: serverAmount }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
