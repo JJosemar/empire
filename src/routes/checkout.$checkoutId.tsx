@@ -1,5 +1,32 @@
 import { invokeEmpire } from "@/lib/empire-invoke";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect, useRef } from "react";
+import { useParams, useSearchParams } from "@/lib/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Loader2, Crown, Shield, Timer, Clock, Upload, Check, Lock, ShieldCheck, Zap } from "lucide-react";
+import { getSecurityBadgeIcon } from "@/lib/securityBadgeIcons";
+import { CountdownTimer } from "@/components/CountdownTimer";
+import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { CheckoutTheme2 } from "@/components/checkout/CheckoutTheme2";
+import { useBackRedirectTrap } from "@/hooks/useBackRedirectTrap";
+import { ExitIntentDialog } from "@/components/checkout/ExitIntentDialog";
+import { useExitIntentPopup, applyDiscount, type ExitPopupConfig } from "@/hooks/useExitIntentPopup";
+import expressPaymentImgAsset from "@/assets/express-payment.webp.asset.json";
+const expressPaymentImg = expressPaymentImgAsset.url;
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 // Resolve stored uploads into temporary URLs usable by the public checkout.
 // This supports both public and private Supabase Storage buckets.
 const resolveCheckoutMediaUrl = async (value: string | null | undefined): Promise<string> => {
@@ -38,33 +65,6 @@ const resolveCheckoutMedia = async (checkoutData: any) => {
     logo_url: logoUrl || checkoutData.logo_url,
   };
 };
-
-import { useState, useEffect, useRef } from "react";
-import { useParams, useSearchParams } from "@/lib/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, Crown, Shield, Timer, Clock, Upload, Check, Lock, ShieldCheck, Zap } from "lucide-react";
-import { getSecurityBadgeIcon } from "@/lib/securityBadgeIcons";
-import { CountdownTimer } from "@/components/CountdownTimer";
-import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { CheckoutTheme2 } from "@/components/checkout/CheckoutTheme2";
-import { useBackRedirectTrap } from "@/hooks/useBackRedirectTrap";
-import { ExitIntentDialog } from "@/components/checkout/ExitIntentDialog";
-import { useExitIntentPopup, applyDiscount, type ExitPopupConfig } from "@/hooks/useExitIntentPopup";
-import expressPaymentImgAsset from "@/assets/express-payment.webp.asset.json";
-const expressPaymentImg = expressPaymentImgAsset.url;
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 
 interface OrderBump {
   id: string;
