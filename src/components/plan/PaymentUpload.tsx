@@ -60,12 +60,19 @@ export function PaymentUpload({
       if (!user) throw new Error('Utilizador não autenticado');
 
       // Upload file to storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      const extensionByType: Record<string, string> = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'application/pdf': 'pdf',
+      };
+      const fileExt = extensionByType[file.type];
+      if (!fileExt) throw new Error('Formato de ficheiro não suportado');
+      const fileName = user.id + '/payment-proofs/' + crypto.randomUUID() + '.' + fileExt;
       
       const { error: uploadError } = await supabase.storage
         .from('uploads')
-        .upload(fileName, file);
+        .upload(fileName, file, { contentType: file.type, cacheControl: '3600', upsert: false });
 
       if (uploadError) throw uploadError;
 
