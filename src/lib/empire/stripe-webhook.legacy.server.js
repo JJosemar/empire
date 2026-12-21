@@ -178,6 +178,57 @@ export const handler = async (req) => {
         });
       } catch (_) {}
     };
+    const handlePISuccess = async (pi) => {
+      const txId = pi.metadata?.transaction_id;
+      if (!txId) {
+        console.error("No transaction_id in successful PaymentIntent metadata");
+        return;
+      }
+      const { data: tx, error: txError } = await supabase
+        .from("transactions")
+        .select("id, checkout_id, amount, currency, status, checkouts!inner(user_id)")
+        .eq("id", txId)
+        .maybeSingle();
+      if (txError || !tx) throw new Error("Transaction for PaymentIntent not found");
+      const checkoutOwnerId = tx.checkouts?.user_id;
+      const expectedAmount = Math.round(Number(tx.amount) * 100);
+      const receivedAmount = Number(pi.amount_received ?? pi.amount);
+      const expectedCurrency = String(tx.currency || "USD").toLowerCase();
+      if (
+        pi.metadata?.checkout_id !== tx.checkout_id ||
+        pi.metadata?.user_id !== checkoutOwnerId ||
+        String(pi.currency || "").toLowerCase() !== expectedCurrency ||
+        receivedAmount !== expectedAmount
+      ) {
+        console.error("PaymentIntent does not match its transaction", { transactionId: txId, paymentIntentId: pi.id });
+        throw new Error("PaymentIntent data does not match transaction");
+      }
+      if (tx.status === "approved") return;
+      if (tx.status !== "pending") {
+        console.warn("Ignoring successful PaymentIntent for non-pending transaction", { transactionId: txId, status: tx.status });
+        return;
+      }
+      const { data: updated, error: updateError } = await supabase
+        .from("transactions")
+        .update({
+          status: "approved",
+          stripe_payment_intent_id: pi.id,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", txId)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return;
+      try {
+        await supabase.functions.invoke("notify-webhook", {
+          body: { transactionId: txId, eventType: "purchase_confirmed" }
+        });
+      } catch (e) {
+        console.error("notify-webhook error:", e);
+      }
+    };
     const handlePIFailure = async (pi) => {
       const txId = pi.metadata?.transaction_id;
       if (!txId)
@@ -195,6 +246,12 @@ export const handler = async (req) => {
     };
     switch (event.type) {
       case "checkout.session.completed":
+        if (event.data.object.payment_status === "paid" || event.data.object.payment_status === "no_payment_required") {
+          await handleSuccess(event.data.object);
+        } else {
+          console.log("Checkout session completed but payment is not settled yet.");
+        }
+        break;
       case "checkout.session.async_payment_succeeded":
         await handleSuccess(event.data.object);
         break;
@@ -208,6 +265,7 @@ export const handler = async (req) => {
         await handlePIFailure(event.data.object);
         break;
       case "payment_intent.succeeded":
+        await handlePISuccess(event.data.object);
         break;
       case "charge.refunded":
         await handleRefund(event.data.object);
