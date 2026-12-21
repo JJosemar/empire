@@ -30,12 +30,17 @@ export const handler = async (req) => {
     }
     if (!stripeConfig)
       return new Response(JSON.stringify({ error: "Vendor Stripe not configured" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const offerIds = Array.isArray(selectedOffers) ? [...new Set(selectedOffers)] : [];
+    if (offerIds.length !== selectedOffers.length || offerIds.some((id) => typeof id !== "string")) {
+      return new Response(JSON.stringify({ error: "Invalid selected offers" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     let total = Number(checkout.stripe_price);
-    if (selectedOffers.length > 0) {
-      const { data: offers } = await supabase.from("offers").select("id, price").in("id", selectedOffers);
-      if (offers)
-        for (const o of offers)
-          total += Number(o.price);
+    if (offerIds.length > 0) {
+      const { data: offers, error: offersError } = await supabase.from("offers").select("id, price").eq("checkout_id", checkoutId).in("id", offerIds);
+      if (offersError || !offers || offers.length !== offerIds.length) {
+        return new Response(JSON.stringify({ error: "One or more offers do not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      for (const o of offers) total += Number(o.price);
     }
     const currency = (checkout.stripe_currency || stripeConfig.default_currency || "USD").toLowerCase();
     const amount = Math.round(total * 100);
