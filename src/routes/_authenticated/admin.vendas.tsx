@@ -1,4 +1,6 @@
-import { invokeEmpire } from "@/lib/empire-invoke";
+import { useServerFn } from "@tanstack/react-start";
+import { reviewReceipt } from "@/lib/receipts.functions";
+import { ReceiptAnalysisCard, ReceiptDecisionBadge, ReceiptFileLink } from "@/components/receipts/ReceiptReview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAdminPrivacy } from "@/contexts/AdminPrivacyContext";
@@ -40,6 +42,12 @@ interface ReceiptWithDetails {
   amount: number;
   status: string | null;
   file_url: string | null;
+  file_path: string | null;
+  analysis_status: string | null;
+  analysis_confidence: number | null;
+  analysis_reason: string | null;
+  analysis_data: unknown;
+  decision_source: string | null;
   created_at: string | null;
   checkout_id: string;
   checkouts: {
@@ -59,6 +67,7 @@ const AdminSales = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedReceipt, setSelectedReceipt] = useState<ReceiptWithDetails | null>(null);
   const { toast } = useToast();
+  const reviewReceiptFn = useServerFn(reviewReceipt);
 
   useEffect(() => {
     fetchReceipts();
@@ -66,18 +75,10 @@ const AdminSales = () => {
 
   const fetchReceipts = async () => {
     try {
-      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-      
-      await supabase
-        .from('receipts')
-        .update({ status: 'cancelled' })
-        .in('status', ['pending', 'aguardando'])
-        .lt('created_at', oneHourAgo);
-
       const { data, error } = await supabase
         .from('receipts')
         .select(`
-          id, customer_name, customer_email, customer_phone, amount, status, file_url, created_at, checkout_id,
+          id, customer_name, customer_email, customer_phone, amount, status, file_url, file_path, analysis_status, analysis_confidence, analysis_reason, analysis_data, decision_source, created_at, checkout_id,
           checkouts(name, user_id, profiles(full_name))
         `)
         .order('created_at', { ascending: false });
@@ -91,76 +92,21 @@ const AdminSales = () => {
     }
   };
 
-  const updateReceiptStatus = async (receiptId: string, newStatus: string) => {
+  const updateReceiptStatus = async (receiptId: string, decision: 'approved' | 'rejected') => {
     try {
-      // Find the receipt to get checkout_id and customer_phone for transaction resolution
-      const receipt = receipts.find(r => r.id === receiptId);
-
-      const { error } = await supabase
-        .from('receipts')
-        .update({ status: newStatus })
-        .eq('id', receiptId);
-
-      if (error) throw error;
-
-      // Trigger notify-webhook for UTMify, Facebook CAPI, webhooks, and push notifications
-      const isApproval = newStatus === 'approved' || newStatus === 'validado';
-      const isRejection = newStatus === 'rejected' || newStatus === 'rejeitado';
-
-      if (isApproval || isRejection) {
-        const eventType = isApproval ? 'purchase_confirmed' : 'purchase_failed';
-        console.log(`📤 Triggering ${eventType} webhook for receipt ${receiptId}...`);
-
-        // Resolve transactionId for UTMify correlation (CRÍTICO: sem isto o paid não correlaciona com waiting_payment)
-        let resolvedTransactionId: string | undefined;
-        if (receipt) {
-          const { data: matchingTx } = await supabase
-            .from('transactions')
-            .select('id')
-            .eq('checkout_id', receipt.checkout_id)
-            .eq('customer_phone', receipt.customer_phone)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (matchingTx) {
-            resolvedTransactionId = matchingTx.id;
-            console.log(`🔗 Resolved transactionId for receipt ${receiptId}: ${resolvedTransactionId}`);
-          }
-        }
-
-        invokeEmpire('notify-webhook', {
-          body: { 
-            receiptId,
-            eventType,
-            ...(resolvedTransactionId ? { transactionId: resolvedTransactionId } : {})
-          }
-        }).then(({ error: whError }) => {
-          if (whError) console.error("⚠️ Webhook error:", whError);
-          else console.log(`✅ ${eventType} webhook triggered for receipt ${receiptId}`);
-        }).catch(err => console.error("⚠️ Webhook exception:", err));
-
-        // For approvals, also trigger Facebook CAPI
-        if (isApproval) {
-          const eventId = `admin_${receiptId}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-          invokeEmpire('send-facebook-conversion', {
-            body: { receiptId, eventId, eventSourceUrl: window.location.href }
-          }).then(({ error: fbError }) => {
-            if (fbError) console.error("⚠️ CAPI error:", fbError);
-            else console.log("✅ Facebook CAPI sent for admin approval");
-          }).catch(err => console.error("⚠️ CAPI exception:", err));
-        }
-      }
+      await reviewReceiptFn({ data: { receiptId, decision, eventSourceUrl: window.location.href } });
 
       toast({
-        title: `Venda ${isApproval ? 'aprovada' : 'rejeitada'} com sucesso`
+        title: `Venda ${decision === 'approved' ? 'aprovada' : 'rejeitada'} com sucesso`
       });
 
-      fetchReceipts();
+      await fetchReceipts();
       setSelectedReceipt(null);
     } catch (error) {
       console.error('Error updating receipt:', error);
       toast({
         title: "Erro ao atualizar status",
+        description: error instanceof Error ? error.message : undefined,
         variant: "destructive"
       });
     }
@@ -365,6 +311,9 @@ const AdminSales = () => {
                       </TableCell>
                       <TableCell>
                         {getStatusBadge(receipt.status)}
+                        <div className="mt-1">
+                          <ReceiptDecisionBadge status={receipt.status} decisionSource={receipt.decision_source} analysisStatus={receipt.analysis_status} confidence={receipt.analysis_confidence} />
+                        </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
                         {formatDate(receipt.created_at)}
@@ -379,7 +328,7 @@ const AdminSales = () => {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {isPending(receipt.status) && receipt.file_url && (
+                          {isPending(receipt.status) && (
                             <>
                               <Button
                                 variant="ghost"
@@ -464,29 +413,17 @@ const AdminSales = () => {
               </div>
 
               {/* Receipt Image */}
-              {selectedReceipt.file_url ? (
-                <div className="space-y-2">
-                  <p className="text-muted-foreground text-sm flex items-center gap-2">
-                    <Image className="h-4 w-4" />
-                    Comprovante
-                  </p>
-                  <div className="border border-border rounded-lg overflow-hidden bg-white">
-                    <img
-                      src={selectedReceipt.file_url}
-                      alt="Comprovante"
-                      className="w-full h-auto max-h-[400px] object-contain"
-                    />
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => window.open(selectedReceipt.file_url!, '_blank')}
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    Ver em tamanho completo
-                  </Button>
-                </div>
+              <ReceiptAnalysisCard
+                status={selectedReceipt.status}
+                analysisStatus={selectedReceipt.analysis_status}
+                analysisReason={selectedReceipt.analysis_reason}
+                analysisConfidence={selectedReceipt.analysis_confidence}
+                analysisData={selectedReceipt.analysis_data}
+                decisionSource={selectedReceipt.decision_source}
+              />
+
+              {selectedReceipt.file_path ? (
+                <ReceiptFileLink receiptId={selectedReceipt.id} className="w-full" />
               ) : (
                 <div className="p-8 rounded-lg bg-secondary/50 border border-border text-center">
                   <Image className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
@@ -495,7 +432,7 @@ const AdminSales = () => {
               )}
 
               {/* Actions */}
-              {isPending(selectedReceipt.status) && selectedReceipt.file_url && (
+              {isPending(selectedReceipt.status) && (
                 <div className="flex gap-3">
                   <Button
                     className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"

@@ -2,11 +2,11 @@
 
 ## Comprovativos públicos com IA
 
-- [ ] Registar todos os envios como pendentes antes da análise.
-- [ ] Analisar imagens e PDFs com IA e guardar o parecer.
-- [ ] Permitir aprovação e rejeição manual seguras em Vendas.
-- [ ] Mostrar análise e ficheiros privados ao vendedor e ao administrador.
-- [ ] Remover o cancelamento automático dos comprovativos pendentes.
+- [x] Registar todos os envios como pendentes antes da análise.
+- [x] Analisar imagens e PDFs com IA e guardar o parecer.
+- [x] Permitir aprovação e rejeição manual seguras em Vendas.
+- [x] Mostrar análise e ficheiros privados ao vendedor e ao administrador.
+- [x] Remover o cancelamento automático dos comprovativos pendentes.
 - [ ] Verificação funcional: aguarda autorização do proprietário.
 
 ## Importação original

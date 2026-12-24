@@ -1,4 +1,6 @@
-import { invokeEmpire } from "@/lib/empire-invoke";
+import { useServerFn } from "@tanstack/react-start";
+import { reviewReceipt } from "@/lib/receipts.functions";
+import { ReceiptDecisionBadge, ReceiptFileLink } from "@/components/receipts/ReceiptReview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,6 +59,7 @@ const Receipts = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const reviewReceiptFn = useServerFn(reviewReceipt);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [selectedMethod, setSelectedMethod] = useState("all");
@@ -135,12 +138,6 @@ const Receipts = () => {
             if (checkoutIds.length > 0) {
               const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
               await Promise.all([
-                supabase
-                  .from("receipts")
-                  .update({ status: "cancelled" })
-                  .in("status", ["pending", "aguardando"])
-                  .lt("created_at", oneDayAgo)
-                  .in("checkout_id", checkoutIds),
                 supabase
                   .from("transactions")
                   .update({ status: "cancelled" })
@@ -452,49 +449,11 @@ const Receipts = () => {
       const matchingTransactionId = matchingTx?.id || null;
       console.log("🔗 Transaction ID for UTMify orderId:", matchingTransactionId || "none (will use receipt.id)");
 
-      // 2. Update receipt status
-      const { error: updateError } = await supabase
-        .from("receipts")
-        .update({ status: "validado" })
-        .eq("id", receiptId);
+      // 2. Aprovação segura no servidor (atualiza o estado e dispara as integrações uma única vez)
+      await reviewReceiptFn({ data: { receiptId, decision: 'approved', eventSourceUrl: window.location.href } });
 
-      if (updateError) throw updateError;
-
-      // Generate event_id for deduplication
-      const eventId = `${receipt.checkout_id}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-      const startTime = performance.now();
-
-      // 3. Fire client-side tracking and server-side CAPI + webhook in PARALLEL (fire-and-forget)
-      // IMPORTANTE: notify-webhook é chamado ANTES de apagar transactions para que o UTMify
-      // possa resolver o orderId correcto
-      console.log("⚡ Sending client-side + CAPI + webhook in parallel...");
-
-      // Track Purchase event on Facebook Pixels (client-side) - no await
+      // Evento do navegador para os Pixels
       trackPurchaseEvent(receipt);
-
-      // Send server-side conversion event to Facebook CAPI (fire-and-forget)
-      invokeEmpire('send-facebook-conversion', {
-        body: { 
-          receiptId: receiptId,
-          eventId: eventId,
-          eventSourceUrl: window.location.href
-        }
-      }).then(({ error }) => {
-        if (error) console.error("⚠️ CAPI error:", error);
-        else console.log(`⚡ CAPI sent in ${(performance.now() - startTime).toFixed(0)}ms`);
-      }).catch(err => console.error("⚠️ CAPI exception:", err));
-
-      // Trigger webhook for purchase_confirmed WITH transactionId (fire-and-forget)
-      invokeEmpire('notify-webhook', {
-        body: { 
-          receiptId: receiptId,
-          transactionId: matchingTransactionId,
-          eventType: 'purchase_confirmed'
-        }
-      }).then(({ error }) => {
-        if (error) console.error("⚠️ Webhook error:", error);
-        else console.log(`⚡ Webhook sent in ${(performance.now() - startTime).toFixed(0)}ms`);
-      }).catch(err => console.error("⚠️ Webhook exception:", err));
 
       // 4. Apagar transactions duplicadas DEPOIS de enviar ao webhook/UTMify
       const { error: deleteError } = await supabase
@@ -532,13 +491,8 @@ const Receipts = () => {
         throw new Error("Recibo não encontrado");
       }
 
-      // Update receipt status to rejected
-      const { error: updateError } = await supabase
-        .from("receipts")
-        .update({ status: "rejeitado" })
-        .eq("id", receiptId);
-
-      if (updateError) throw updateError;
+      // Rejeição segura no servidor (atualiza o estado e notifica as integrações)
+      await reviewReceiptFn({ data: { receiptId, decision: 'rejected', eventSourceUrl: window.location.href } });
 
       // Remove duplicate transactions for the same customer+checkout
       const { error: deleteError } = await supabase
@@ -549,25 +503,6 @@ const Receipts = () => {
 
       if (deleteError) {
         console.error("Error removing duplicate transactions:", deleteError);
-      }
-
-      // Trigger webhook for purchase_failed
-      try {
-        console.log("📤 Triggering purchase_failed webhook...");
-        const { error: webhookError } = await invokeEmpire('notify-webhook', {
-          body: { 
-            receiptId: receiptId,
-            eventType: 'purchase_failed'
-          }
-        });
-
-        if (webhookError) {
-          console.error("⚠️ Error triggering purchase_failed webhook:", webhookError);
-        } else {
-          console.log("✅ purchase_failed webhook triggered");
-        }
-      } catch (err) {
-        console.error("⚠️ Exception triggering webhook:", err);
       }
 
       toast({
@@ -1140,6 +1075,14 @@ const Receipts = () => {
                         <Badge className={getStatusColor(receipt.status)}>
                           {getStatusText(receipt.status)}
                         </Badge>
+                        {receipt.file_path && (
+                          <div className="mt-1 space-y-1">
+                            <ReceiptDecisionBadge status={receipt.status} decisionSource={receipt.decision_source ?? null} analysisStatus={receipt.analysis_status ?? null} confidence={receipt.analysis_confidence ?? null} />
+                            {receipt.analysis_reason && (receipt.status === "pending" || receipt.status === "aguardando") && (
+                              <p className="text-xs text-muted-foreground max-w-[240px]">{receipt.analysis_reason}</p>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         {(() => {
@@ -1180,18 +1123,8 @@ const Receipts = () => {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center justify-center gap-2">
-                          {receipt.file_url && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="flex items-center gap-2"
-                              onClick={() => window.open(receipt.file_url, '_blank')}
-                            >
-                              <FileText className="w-4 h-4" />
-                              Ver Comprovante
-                            </Button>
-                          )}
-                          {receipt.file_url && (receipt.status === "aguardando" || receipt.status === "pending") && (
+                          {receipt.file_path && <ReceiptFileLink receiptId={receipt.id} />}
+                          {(receipt.file_path || receipt.file_url) && (receipt.status === "aguardando" || receipt.status === "pending") && (
                             <>
                               <Button
                                 variant="default"

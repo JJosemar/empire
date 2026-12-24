@@ -4,6 +4,8 @@ import { useParams, useSearchParams } from "@/lib/navigation";
 import { Check, Lock, User, Mail, Phone, Zap, Loader2, Copy, Info, Upload, ShieldCheck, Star, Clock, X, MessageCircle, Shield } from "lucide-react";
 import { getSecurityBadgeIcon } from "@/lib/securityBadgeIcons";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { submitReceipt } from "@/lib/receipts.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { SplashedPushNotifications, SplashedPushNotificationsHandle } from "@/components/ui/splashed-push-notifications";
 import expressPaymentImgAsset from "@/assets/express-payment.webp.asset.json";
@@ -302,6 +304,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
   const [paymentTimerStarted, setPaymentTimerStarted] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
+  const submitReceiptFn = useServerFn(submitReceipt);
   const [canUpload, setCanUpload] = useState(false);
   const [uploadDelay, setUploadDelay] = useState(0);
   const [hasTransparency, setHasTransparency] = useState<boolean | null>(null);
@@ -789,7 +792,6 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       return;
     }
     
-    const isPDF = file.type === 'application/pdf';
 
     // Validate file size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
@@ -801,125 +803,29 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
     setIsUploading(true);
 
     try {
-      // 1. Upload file to storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `receipts/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('uploads')
-        .upload(filePath, file);
-
-      if (uploadError) {
-        console.error("Upload error:", uploadError);
-        toast.error("Erro ao enviar arquivo. Tente novamente.");
-        return;
-      }
-
-      // 2. Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('uploads')
-        .getPublicUrl(filePath);
-
-      // 3. Call edge function for validation
-      const functionName = isPDF ? 'validate-receipt' : 'validate-receipt-ai';
+      // O servidor guarda o comprovativo como pendente e só depois o analisa
       const emailValue = checkout?.show_email_field !== false ? customerData.email : 'nao-informado@checkout.local';
       const phoneValue = checkout?.show_phone_field !== false ? customerData.phone : '900000000';
 
-      // Determine validation parameters based on payment method
-      const isExpressPayment = selectedPaymentMethod === 'express';
-      const validationReference = isExpressPayment 
-        ? (checkout?.whatsapp?.replace(/\s/g, '') || '')  // For Express: use phone number
-        : displayReference.replace(/\s/g, '');             // For Reference: use bank reference
-      const validationEntity = isExpressPayment 
-        ? 'EXPRESS'  // Special marker for Express payments
-        : displayEntity;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('checkoutId', checkout?.id ?? '');
+      formData.append('customerName', customerData.name);
+      formData.append('customerEmail', emailValue || '');
+      formData.append('customerPhone', phoneValue);
+      formData.append('paymentMethod', selectedPaymentMethod === 'express' ? 'express' : 'reference');
+      formData.append('selectedOfferIds', JSON.stringify(selectedOffers));
+      formData.append('eventSourceUrl', window.location.href);
 
-      console.log(`📤 Sending validation request for ${isExpressPayment ? 'EXPRESS' : 'REFERENCE'} payment`);
-      console.log(`   Expected Reference/Phone: ${validationReference}`);
-      console.log(`   Expected Entity: ${validationEntity}`);
+      const submission = await submitReceiptFn({ data: formData });
 
-      const { data: validationData, error: validationError } = await invokeEmpire(functionName, {
-        body: {
-          fileUrl: publicUrl,
-          expectedAmount: paymentData.totalAmount || totalAmount,
-          expectedReference: validationReference,
-          expectedEntity: validationEntity,
-          paymentMethod: selectedPaymentMethod,
-          checkoutId: checkout?.id,
-          customerName: customerData.name,
-          customerEmail: emailValue,
-          customerPhone: phoneValue,
-          selectedOffers: selectedOffers.map(offerId => {
-            const bump = displayOffers.find(b => b.id === offerId);
-            return { id: offerId, name: bump?.name, value: bump?.value };
-          })
-        }
-      });
-
-      if (validationError) {
-        console.error("Validation error:", validationError);
-        toast.error("Erro na validação. Tente novamente.");
+      if (submission.status !== 'approved') {
+        toast.success("Comprovativo recebido! O pagamento está em análise e será confirmado em breve.", { duration: 15000 });
         return;
       }
 
-      if (!validationData.valid) {
-        toast.error("O comprovativo não corresponde aos dados do pagamento. Verifique e tente novamente.");
-        return;
-      }
-
-      // 4. Success! Receipt is valid (could be new or duplicate)
-      // Both cases show success to customer, but duplicate doesn't create new sale
-      if (validationData.isDuplicate) {
-        console.log("ℹ️ Duplicate receipt - showing success but no new sale recorded");
-      }
-      
       toast.success("Pagamento validado com sucesso! ✅");
 
-      // ⚡ CRITICAL: Trigger integrations from frontend BEFORE redirect
-      // This replaces the server-side calls that were timing out in validate-receipt-ai
-      if (validationData.receiptId && lastTransactionId) {
-        console.log("📤 Triggering purchase_confirmed webhook + Facebook CAPI:", validationData.receiptId, "with transactionId:", lastTransactionId);
-        
-        const eventId = `${checkout.id}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-        const eventSourceUrl = window.location.href;
-        
-        // Get Facebook browser cookies for matching
-        const getCookie = (name: string) => {
-          const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-          return match ? match[2] : undefined;
-        };
-        
-        try {
-          // Run webhook + Facebook CAPI in parallel, AWAIT both before redirect
-          await Promise.allSettled([
-            invokeEmpire('notify-webhook', {
-              body: {
-                receiptId: validationData.receiptId,
-                transactionId: lastTransactionId,
-                eventType: 'purchase_confirmed'
-              }
-            }).then(res => {
-              console.log("✅ notify-webhook (purchase_confirmed) completed:", res.data);
-            }),
-            invokeEmpire('send-facebook-conversion', {
-              body: {
-                receiptId: validationData.receiptId,
-                eventId,
-                eventSourceUrl,
-                clientUserAgent: navigator.userAgent,
-                fbp: getCookie('_fbp'),
-                fbc: getCookie('_fbc'),
-              }
-            }).then(res => {
-              console.log("✅ Facebook CAPI completed:", res.data);
-            }),
-          ]);
-        } catch (err) {
-          console.error("⚠️ Integration calls error (non-blocking):", err);
-        }
-      }
-      
       // Check for active upsells first
       const activeUpsell = upsells.find(u => u.active && u.condition === 'after_payment');
       

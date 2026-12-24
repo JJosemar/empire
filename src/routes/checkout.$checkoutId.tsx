@@ -1,5 +1,7 @@
 import { invokeEmpire } from "@/lib/empire-invoke";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { submitReceipt } from "@/lib/receipts.functions";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "@/lib/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,6 +97,7 @@ const PublicCheckout = () => {
   const { checkoutId } = useParams();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const submitReceiptFn = useServerFn(submitReceipt);
   
   // ===== IMMEDIATE TRACKING CAPTURE (before any async work) =====
   const initialTrackingRef = useRef<Record<string, string | null> | null>(null);
@@ -1345,7 +1348,6 @@ const PublicCheckout = () => {
       return;
     }
     
-    const isPDF = file.type === 'application/pdf';
 
     // Validate file size (max 10MB)
     const maxSize = 10 * 1024 * 1024; // 10MB
@@ -1361,173 +1363,38 @@ const PublicCheckout = () => {
     setIsValidating(true);
 
     try {
-      // Upload receipt to storage
-      const extensionByType: Record<string, string> = {
-        'application/pdf': 'pdf',
-        'image/jpeg': 'jpg',
-        'image/jpg': 'jpg',
-        'image/png': 'png',
-        'image/webp': 'webp',
-      };
-      const fileExt = extensionByType[file.type];
-      if (!fileExt) throw new Error('Formato de ficheiro não suportado');
-      const filePath = 'receipts/' + crypto.randomUUID() + '.' + fileExt;
+      // O servidor guarda o comprovativo como pendente e só depois o analisa
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('checkoutId', checkout.id);
+      formData.append('customerName', customerData.name);
+      formData.append('customerEmail', customerData.email || '');
+      formData.append('customerPhone', customerData.phone);
+      formData.append('paymentMethod', selectedPaymentMethod === 'express' ? 'express' : 'reference');
+      formData.append('selectedOfferIds', JSON.stringify(selectedBumps));
+      formData.append('eventSourceUrl', window.location.href);
 
-      console.log("📤 Uploading receipt...");
-      const { error: uploadError, data } = await supabase.storage
-        .from('uploads')
-        .upload(filePath, file, { contentType: file.type, cacheControl: '3600', upsert: false });
+      const submission = await submitReceiptFn({ data: formData });
+      setIsValidating(false);
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('uploads')
-        .getPublicUrl(filePath);
-
-      console.log("✅ Receipt uploaded:", publicUrl);
-
-      // Validate receipt using Adobe API for PDFs, Lovable AI for images
-      const functionName = isPDF ? 'validate-receipt' : 'validate-receipt-ai';
-      console.log(`🔍 Validating receipt with ${isPDF ? 'Adobe API' : 'Lovable AI'}...`);
-      // Determine validation parameters based on payment method
-      const isExpressPayment = selectedPaymentMethod === 'express';
-      const validationReference = isExpressPayment 
-        ? (checkout?.whatsapp?.replace(/\s/g, '') || '')  // For Express: use phone number
-        : paymentData.reference;                           // For Reference: use bank reference
-      const validationEntity = isExpressPayment 
-        ? 'EXPRESS'  // Special marker for Express payments
-        : paymentData.entity;
-
-      console.log(`📤 Sending validation request for ${isExpressPayment ? 'EXPRESS' : 'REFERENCE'} payment`);
-      console.log(`   Expected Reference/Phone: ${validationReference}`);
-      console.log(`   Expected Entity: ${validationEntity}`);
-
-      const { data: validationData, error: validationError } = await invokeEmpire(functionName, {
-        body: {
-          fileUrl: publicUrl,
-          expectedAmount: paymentData.totalAmount,
-          expectedReference: validationReference,
-          expectedEntity: validationEntity,
-          paymentMethod: selectedPaymentMethod,
-          checkoutId: checkout.id,
-          customerName: customerData.name,
-          customerEmail: customerData.email,
-          customerPhone: customerData.phone,
-          selectedOffers: selectedBumps.map(bumpId => {
-            const bump = orderBumps.find(b => b.id === bumpId);
-            return {
-              id: bumpId,
-              name: bump?.name,
-              value: bump?.value
-            };
-          })
-        }
-      });
-
-      if (validationError) {
-        console.error("❌ Validation error:", validationError);
-        setIsValidating(false);
-        
-        // Check for specific error types
-        if (validationError.message?.includes('Rate limit')) {
-          toast({
-            title: "Limite de requisições atingido",
-            description: "Por favor, aguarde alguns minutos e tente novamente.",
-            variant: "destructive",
-          });
-        } else if (validationError.message?.includes('credits')) {
-          toast({
-            title: "Créditos esgotados",
-            description: "Entre em contato com o suporte para adicionar mais créditos.",
-            variant: "destructive",
-          });
-        } else {
-          toast({
-            title: "Erro na validação",
-            description: "Não foi possível validar o comprovativo. Tente novamente.",
-            variant: "destructive",
-          });
-        }
-        return;
-      }
-
-      console.log("✅ Validation result:", validationData);
-
-      if (!validationData.valid) {
-        setIsValidating(false);
-
+      if (submission.status !== 'approved') {
         toast({
-          title: "❌ Pagamento não validado",
-          description: "O comprovativo enviado não corresponde aos dados do pagamento. Por favor, verifique o comprovativo e tente novamente.",
-          variant: "destructive",
+          title: "Comprovativo recebido",
+          description: "O seu pagamento está em análise e será confirmado em breve.",
+          duration: 15000,
         });
         return;
       }
 
-      // Receipt created by the edge function
-      setIsValidating(false);
-
-      // Generate unique event_id for deduplication between client and server events
-      const eventId = `${checkout.id}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-
-      // Track Facebook Purchase event (client-side)
-      console.log("🎉 Tracking Purchase event (client-side)");
-      console.log("   - Product:", checkout.name);
-      console.log("   - Value:", paymentData.totalAmount);
-      console.log("   - Items:", 1 + selectedBumps.length);
-      console.log("   - Event ID:", eventId);
+      // Evento do navegador com o mesmo identificador usado pelo servidor
       trackFacebookEvent('Purchase', {
         content_name: checkout.name,
         content_ids: [checkout.id],
         value: paymentData.totalAmount,
         currency: 'AOA',
         num_items: 1 + selectedBumps.length
-      }, eventId);
+      }, `receipt_${submission.receiptId}`);
 
-      // Send server-side conversion event to Facebook Conversions API
-      console.log("🚀 Sending Purchase to Facebook Conversions API (server-side)...");
-      try {
-        const { error: conversionError } = await invokeEmpire('send-facebook-conversion', {
-          body: { 
-            receiptId: validationData.receiptId,
-            eventId: eventId,
-            eventSourceUrl: window.location.href
-          }
-        });
-
-        if (conversionError) {
-          console.error("⚠️ Error sending Facebook conversion:", conversionError);
-        } else {
-          console.log("✅ Facebook Conversions API event sent successfully");
-        }
-      } catch (err) {
-        console.error("⚠️ Exception sending Facebook conversion:", err);
-      }
-
-      // Trigger webhook notification via edge function
-      // Resolve transactionId for UTMify correlation
-      let resolvedTxId: string | undefined;
-      try {
-        const { data: matchTx } = await supabase
-          .from('transactions')
-          .select('id')
-          .eq('checkout_id', checkout.id)
-          .eq('customer_phone', customerData.phone)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (matchTx) resolvedTxId = matchTx.id;
-      } catch (_) {}
-      
-      await invokeEmpire('notify-webhook', {
-        body: { 
-          receiptId: validationData.receiptId,
-          eventType: 'purchase_confirmed',
-          ...(resolvedTxId ? { transactionId: resolvedTxId } : {})
-        }
-      });
-
-      // UTMify "paid" event é enviado server-side pelo notify-webhook (evita duplicação)
       toast({
         title: "✅ Pagamento aprovado!",
         description: "Seu comprovativo foi validado com sucesso.",

@@ -77,9 +77,6 @@ Usa texto vazio quando um campo não estiver visível. A confiança deve ser um 
   for await (const event of stream) {
     if (event.type === 'response.output_text.delta') output += event.delta;
     if (event.type === 'response.completed') completed = true;
-    if (event.type === 'response.failed' || event.type === 'response.incomplete') {
-      throw new Error('A análise do comprovativo não foi concluída.');
-    }
   }
   if (!completed || !output.trim()) throw new Error('A IA não devolveu uma análise completa.');
   return analysisSchema.parse(JSON.parse(output));
