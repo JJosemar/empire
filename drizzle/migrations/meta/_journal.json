@@ -15,6 +15,13 @@
       "when": 1797871684597,
       "tag": "0001_secure_uploads_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798109097153,
+      "tag": "0002_add_receipt_ai_analysis",
+      "breakpoints": true
     }
   ]
 }

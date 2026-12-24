@@ -1,4 +1,15 @@
-# Empire Checkout — importação
+# Empire Checkout — trabalho atual
+
+## Comprovativos públicos com IA
+
+- [ ] Registar todos os envios como pendentes antes da análise.
+- [ ] Analisar imagens e PDFs com IA e guardar o parecer.
+- [ ] Permitir aprovação e rejeição manual seguras em Vendas.
+- [ ] Mostrar análise e ficheiros privados ao vendedor e ao administrador.
+- [ ] Remover o cancelamento automático dos comprovativos pendentes.
+- [ ] Verificação funcional: aguarda autorização do proprietário.
+
+## Importação original
 
 - [ ] Importar todas as páginas, componentes e imagens, mantendo o aspeto original.
 - [ ] Adaptar navegação e serviços ao ambiente Lovable.

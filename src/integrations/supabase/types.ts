@@ -1486,15 +1486,24 @@ export type Database = {
       receipts: {
         Row: {
           amount: number
+          analysis_confidence: number | null
+          analysis_data: Json | null
+          analysis_reason: string | null
+          analysis_status: string
           checkout_id: string
           created_at: string | null
           customer_email: string | null
           customer_name: string
           customer_phone: string
+          decision_source: string | null
           file_hash: string | null
           file_name: string | null
+          file_path: string | null
           file_url: string | null
           id: string
+          integrations_triggered_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           selected_offers: Json | null
           status: string | null
           updated_at: string | null
@@ -1502,30 +1511,48 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          analysis_confidence?: number | null
+          analysis_data?: Json | null
+          analysis_reason?: string | null
+          analysis_status?: string
           checkout_id: string
           created_at?: string | null
           customer_email?: string | null
           customer_name: string
           customer_phone: string
+          decision_source?: string | null
           file_hash?: string | null
           file_name?: string | null
+          file_path?: string | null
           file_url?: string | null
           id?: string
+          integrations_triggered_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           selected_offers?: Json | null
           status?: string | null
           updated_at?: string | null
         }
         Update: {
           amount?: number
+          analysis_confidence?: number | null
+          analysis_data?: Json | null
+          analysis_reason?: string | null
+          analysis_status?: string
           checkout_id?: string
           created_at?: string | null
           customer_email?: string | null
           customer_name?: string
           customer_phone?: string
+          decision_source?: string | null
           file_hash?: string | null
           file_name?: string | null
+          file_path?: string | null
           file_url?: string | null
           id?: string
+          integrations_triggered_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           selected_offers?: Json | null
           status?: string | null
           updated_at?: string | null
