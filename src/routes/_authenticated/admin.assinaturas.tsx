@@ -488,7 +488,7 @@ const AdminSubscriptions = () => {
       expired: { color: 'bg-red-500', label: 'Expirado' },
       cancelled: { color: 'bg-gray-500', label: 'Cancelado' },
     };
-    const v = variants[status] || variants.pending;
+    const v = variants[status] || variants["pending"];
     return <Badge className={v.color}>{v.label}</Badge>;
   };
 

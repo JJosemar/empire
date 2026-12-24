@@ -167,12 +167,12 @@ const DetailsForm = ({ t, initial, onNext }: { t: Record<string, string>; initia
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (!name.trim()) errs.name = t.requiredField;
-    if (!email.trim()) errs.email = t.requiredField;
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = t.invalidEmail;
+    if (!name.trim()) errs["name"] = t["requiredField"];
+    if (!email.trim()) errs["email"] = t["requiredField"];
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs["email"] = t["invalidEmail"];
     const digits = phone.replace(/\D/g, "");
-    if (!digits) errs.phone = t.requiredField;
-    else if (digits.length < 5) errs.phone = t.invalidPhone;
+    if (!digits) errs["phone"] = t["requiredField"];
+    else if (digits.length < 5) errs["phone"] = t["invalidPhone"];
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const country = findCountryByCode(countryCode);
@@ -189,55 +189,55 @@ const DetailsForm = ({ t, initial, onNext }: { t: Record<string, string>; initia
     <form onSubmit={submit} className="space-y-5">
       <div>
         <label className="text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-          <User className="w-3.5 h-3.5" /> {t.fullName}
+          <User className="w-3.5 h-3.5" /> {t["fullName"]}
         </label>
         <Input
           type="text"
-          placeholder={t.fullNamePh}
+          placeholder={t["fullNamePh"]}
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={200}
           autoComplete="name"
-          aria-invalid={!!errors.name}
+          aria-invalid={!!errors["name"]}
         />
-        {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name}</p>}
+        {errors["name"] && <p className="text-xs text-red-600 mt-1">{errors["name"]}</p>}
       </div>
 
       <div>
         <label className="text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-          <Mail className="w-3.5 h-3.5" /> {t.emailAddr}
+          <Mail className="w-3.5 h-3.5" /> {t["emailAddr"]}
         </label>
         <Input
           type="email"
-          placeholder={t.emailPh}
+          placeholder={t["emailPh"]}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           maxLength={255}
           autoComplete="email"
-          aria-invalid={!!errors.email}
+          aria-invalid={!!errors["email"]}
         />
-        {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+        {errors["email"] && <p className="text-xs text-red-600 mt-1">{errors["email"]}</p>}
       </div>
 
       <div>
         <label className="text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-          <MessageCircle className="w-3.5 h-3.5" /> {t.phoneNum}
+          <MessageCircle className="w-3.5 h-3.5" /> {t["phoneNum"]}
         </label>
         <PhoneInput
           value={phone}
           onChange={setPhone}
           countryCode={countryCode}
           onCountryChange={setCountryCode}
-          placeholder={t.phonePh}
+          placeholder={t["phonePh"]}
         />
-        {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
+        {errors["phone"] && <p className="text-xs text-red-600 mt-1">{errors["phone"]}</p>}
       </div>
 
       <Button
         type="submit"
         className="w-full h-14 text-base font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/30"
       >
-        {t.continueToPayment} <ArrowRight className="w-4 h-4 ml-2" />
+        {t["continueToPayment"]} <ArrowRight className="w-4 h-4 ml-2" />
       </Button>
     </form>
   );
@@ -275,8 +275,8 @@ const PayForm = ({ t, amount, currency, transactionId, customer, onSuccess }: { 
       redirect: "if_required",
     });
     if (error) {
-      setErrorMsg(error.message || t.error);
-      toast({ title: t.error, description: error.message, variant: "destructive" });
+      setErrorMsg(error.message || t["error"]);
+      toast({ title: t["error"], description: error.message, variant: "destructive" });
       setSubmitting(false);
       return;
     }
@@ -296,15 +296,15 @@ const PayForm = ({ t, amount, currency, transactionId, customer, onSuccess }: { 
       </div>
 
       <div>
-        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t.contact}</label>
+        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t["contact"]}</label>
         <LinkAuthenticationElement options={{ defaultValues: { email: customer.email } }} />
       </div>
       <div>
-        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t.paymentDetails}</label>
+        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t["paymentDetails"]}</label>
         <PaymentElement options={{ layout: "tabs" }} />
       </div>
       <div>
-        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t.billing}</label>
+        <label className="text-sm font-semibold text-slate-700 mb-2 block">{t["billing"]}</label>
         <AddressElement options={{ mode: "billing", defaultValues: { name: customer.name } }} />
       </div>
 
@@ -318,14 +318,14 @@ const PayForm = ({ t, amount, currency, transactionId, customer, onSuccess }: { 
         className="w-full h-14 text-base font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/30"
       >
         {submitting ? (
-          <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {t.processing}</>
+          <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {t["processing"]}</>
         ) : (
-          <><Lock className="w-4 h-4 mr-2" /> {t.payNow} · {currency} {amount.toFixed(2)}</>
+          <><Lock className="w-4 h-4 mr-2" /> {t["payNow"]} · {currency} {amount.toFixed(2)}</>
         )}
       </Button>
 
       <p className="text-xs text-slate-500 text-center flex items-center justify-center gap-1.5">
-        <ShieldCheck className="w-3.5 h-3.5" /> {t.secureBy}
+        <ShieldCheck className="w-3.5 h-3.5" /> {t["secureBy"]}
       </p>
     </form>
   );
@@ -414,8 +414,8 @@ export default function InternationalCheckout() {
           <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center">
             <ShieldCheck className="w-12 h-12 text-emerald-600" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t.success}</h2>
-          <p className="text-slate-600 mb-6">{t.redirecting}</p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t["success"]}</h2>
+          <p className="text-slate-600 mb-6">{t["redirecting"]}</p>
           <Loader2 className="w-6 h-6 mx-auto animate-spin text-slate-400" />
         </Card>
       </div>
@@ -431,10 +431,10 @@ export default function InternationalCheckout() {
             onClick={() => navigate(`/checkout/${checkoutId}`)}
             className="flex items-center gap-2 text-white/80 hover:text-white text-sm transition"
           >
-            <ArrowLeft className="w-4 h-4" /> {t.back}
+            <ArrowLeft className="w-4 h-4" /> {t["back"]}
           </button>
           <div className="flex items-center gap-2 text-white/90 font-semibold">
-            <CreditCard className="w-5 h-5" /> {t.title}
+            <CreditCard className="w-5 h-5" /> {t["title"]}
           </div>
           <LangBadge lang={lang} setLang={setLang} />
         </div>
@@ -445,7 +445,7 @@ export default function InternationalCheckout() {
           {/* LEFT: Order Summary */}
           <aside className="lg:col-span-2 space-y-4">
             <div className="bg-white/5 backdrop-blur rounded-2xl p-6 border border-white/10">
-              <p className="text-xs uppercase tracking-widest text-white/50 mb-4">{t.summary}</p>
+              <p className="text-xs uppercase tracking-widest text-white/50 mb-4">{t["summary"]}</p>
               {intentMeta && (
                 <>
                   <div className="flex gap-4 mb-6">
@@ -457,12 +457,12 @@ export default function InternationalCheckout() {
                     <div className="flex-1 min-w-0">
                       <h3 className="font-bold text-white truncate">{intentMeta.productName}</h3>
                       <p className="text-xs text-emerald-400 mt-1 flex items-center gap-1">
-                        <ShieldCheck className="w-3 h-3" /> {t.instantDelivery}
+                        <ShieldCheck className="w-3 h-3" /> {t["instantDelivery"]}
                       </p>
                     </div>
                   </div>
                   <div className="border-t border-white/10 pt-4 flex items-center justify-between">
-                    <span className="text-white/70">{t.total}</span>
+                    <span className="text-white/70">{t["total"]}</span>
                     <span className="text-2xl font-bold text-white">
                       {intentMeta.currency} {intentMeta.amount.toFixed(2)}
                     </span>
@@ -475,14 +475,14 @@ export default function InternationalCheckout() {
               <div className="flex items-start gap-3">
                 <Lock className="w-4 h-4 text-emerald-400 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-white">{t.secure}</p>
-                  <p className="text-xs text-white/60">{t.sslEncrypted}</p>
+                  <p className="text-sm font-semibold text-white">{t["secure"]}</p>
+                  <p className="text-xs text-white/60">{t["sslEncrypted"]}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-white">{t.moneyBack}</p>
+                  <p className="text-sm font-semibold text-white">{t["moneyBack"]}</p>
                 </div>
               </div>
             </div>
@@ -510,27 +510,27 @@ export default function InternationalCheckout() {
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === 1 ? "bg-indigo-600 text-white" : "bg-emerald-600 text-white"}`}>
                     {step === 1 ? "1" : "✓"}
                   </div>
-                  <span className="text-sm font-semibold">{t.step1}</span>
+                  <span className="text-sm font-semibold">{t["step1"]}</span>
                 </div>
                 <div className="flex-1 h-px bg-slate-200" />
                 <div className={`flex items-center gap-2 ${step === 2 ? "text-indigo-600" : "text-slate-400"}`}>
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${step === 2 ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-500"}`}>
                     2
                   </div>
-                  <span className="text-sm font-semibold">{t.step2}</span>
+                  <span className="text-sm font-semibold">{t["step2"]}</span>
                 </div>
               </div>
 
               {loading && (
                 <div className="py-20 flex flex-col items-center justify-center text-slate-500">
                   <Loader2 className="w-8 h-8 animate-spin mb-3" />
-                  <p className="text-sm">{t.processing}</p>
+                  <p className="text-sm">{t["processing"]}</p>
                 </div>
               )}
 
               {error && !loading && (
                 <div className="py-10 text-center">
-                  <p className="text-red-600 font-semibold mb-2">{t.error}</p>
+                  <p className="text-red-600 font-semibold mb-2">{t["error"]}</p>
                   <p className="text-sm text-slate-500">{error}</p>
                 </div>
               )}
@@ -550,7 +550,7 @@ export default function InternationalCheckout() {
                     onClick={() => setStep(1)}
                     className="text-xs text-slate-500 hover:text-slate-700 mb-4 flex items-center gap-1"
                   >
-                    <ArrowLeft className="w-3 h-3" /> {t.back}
+                    <ArrowLeft className="w-3 h-3" /> {t["back"]}
                   </button>
                   <Elements stripe={stripePromise} options={elementsOptions}>
                     <PayForm
@@ -570,7 +570,7 @@ export default function InternationalCheckout() {
             </Card>
 
             <p className="text-center text-xs text-white/40 mt-6">
-              {t.poweredBy} <span className="font-semibold text-white/60">Stripe</span>
+              {t["poweredBy"]} <span className="font-semibold text-white/60">Stripe</span>
             </p>
           </section>
         </div>

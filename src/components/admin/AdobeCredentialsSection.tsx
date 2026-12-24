@@ -189,7 +189,7 @@ const AdobeCredentialsSection = () => {
 
         // Only update secret if provided
         if (formData.client_secret) {
-          updateData.client_secret = formData.client_secret;
+          updateData["client_secret"] = formData.client_secret;
         }
 
         const { error } = await supabase

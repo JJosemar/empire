@@ -295,7 +295,7 @@ const AdminWithdrawals = () => {
                 </TableHeader>
                 <TableBody>
                   {filtered.map((w) => {
-                    const config = statusConfig[w.status] || statusConfig.pending;
+                    const config = statusConfig[w.status] || statusConfig["pending"];
                     const StatusIcon = config.icon;
                     return (
                       <TableRow key={w.id}>

@@ -99,12 +99,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // All access logic calculated on the server
         const accessData = data as Record<string, unknown>;
-        setIsAdmin(accessData.is_admin as boolean);
-        setIsApproved(accessData.is_approved as boolean);
-        setHasActivePlan(accessData.has_active_plan as boolean);
-        setIsTrialActive(accessData.is_trial_active as boolean);
-        setTrialDaysRemaining(accessData.trial_days_remaining as number | null);
-        setPlanDaysRemaining(accessData.plan_days_remaining as number | null);
+        setIsAdmin(accessData["is_admin"] as boolean);
+        setIsApproved(accessData["is_approved"] as boolean);
+        setHasActivePlan(accessData["has_active_plan"] as boolean);
+        setIsTrialActive(accessData["is_trial_active"] as boolean);
+        setTrialDaysRemaining(accessData["trial_days_remaining"] as number | null);
+        setPlanDaysRemaining(accessData["plan_days_remaining"] as number | null);
       } catch (error) {
         console.error('Error checking access status:', error);
         if (mounted) {

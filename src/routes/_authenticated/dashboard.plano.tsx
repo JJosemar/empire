@@ -107,7 +107,7 @@ const Plan = () => {
                 {sortedPlans.map((plan, index) => {
                   const popular = isPopular(plan);
                   const weekly = isWeekly(plan);
-                  const benefits = weekly ? PLAN_BENEFITS.semanal : PLAN_BENEFITS.mensal;
+                  const benefits = weekly ? PLAN_BENEFITS["semanal"] : PLAN_BENEFITS["mensal"];
 
                   // Calculate savings for monthly vs weekly
                   const weeklyPlan = sortedPlans.find(p => p.duration_days <= 7);

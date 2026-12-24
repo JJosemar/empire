@@ -158,7 +158,7 @@ const AdminSales = () => {
       denied: { className: 'bg-red-500/20 text-red-400 border-red-500/30', icon: XCircle, label: 'Negado' },
       cancelled: { className: 'bg-orange-500/20 text-orange-400 border-orange-500/30', icon: Ban, label: 'Cancelado' },
     };
-    const config = statusConfig[status || 'pending'] || statusConfig.pending;
+    const config = statusConfig[status || 'pending'] || statusConfig["pending"];
     const IconComponent = config.icon;
     return (
       <Badge className={`${config.className} border flex items-center gap-1`}>

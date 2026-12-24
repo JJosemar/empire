@@ -131,7 +131,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${session.access_token}`,
-            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            'apikey': import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
           },
           body: JSON.stringify({
             endpoint: subscription.endpoint,

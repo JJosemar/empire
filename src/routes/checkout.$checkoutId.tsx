@@ -107,15 +107,15 @@ const PublicCheckout = () => {
     const trackingKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'src', 'sck', 'fbclid'];
     trackingKeys.forEach(k => { captured[k] = urlParams.get(k); });
     // Auto-detect Facebook traffic
-    const hasFbclid = !!captured.fbclid;
+    const hasFbclid = !!captured["fbclid"];
     const referrer = document.referrer || '';
     const isFacebookReferrer = /facebook\.com|fb\.com/i.test(referrer);
-    if (hasFbclid && !captured.utm_source) {
-      captured.utm_source = 'fb';
-      captured.utm_medium = captured.utm_medium || 'paid';
-    } else if (!captured.utm_source && isFacebookReferrer) {
-      captured.utm_source = 'fb';
-      captured.utm_medium = captured.utm_medium || 'organic';
+    if (hasFbclid && !captured["utm_source"]) {
+      captured["utm_source"] = 'fb';
+      captured["utm_medium"] = captured["utm_medium"] || 'paid';
+    } else if (!captured["utm_source"] && isFacebookReferrer) {
+      captured["utm_source"] = 'fb';
+      captured["utm_medium"] = captured["utm_medium"] || 'organic';
     }
     initialTrackingRef.current = captured;
     // Persist to sessionStorage
@@ -349,7 +349,7 @@ const PublicCheckout = () => {
       }
       
       // Register checkout access with UTM source (use initial capture for Facebook detection)
-      const capturedUtmSource = initialTrackingRef.current?.utm_source || null;
+      const capturedUtmSource = initialTrackingRef.current?.["utm_source"] || null;
       
       await supabase.from("checkout_accesses").insert({
         checkout_id: data.id,
@@ -754,10 +754,10 @@ const PublicCheckout = () => {
     };
     // Include fbclid if present
     const fbclid = getUtmParam('fbclid');
-    if (fbclid) params.fbclid = fbclid;
+    if (fbclid) params["fbclid"] = fbclid;
     const hasAny = Object.values(params).some(v => v !== null && v !== undefined);
     if (!hasAny) {
-      params.utm_source = 'direct';
+      params["utm_source"] = 'direct';
     }
     console.log('📊 buildTrackingParams:', params);
     return params;

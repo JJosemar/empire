@@ -258,7 +258,7 @@ const AdminTransactions = () => {
       rejected: { className: 'bg-red-500/20 text-red-400 border-red-500/30', icon: XCircle, label: 'Rejeitada' },
       denied: { className: 'bg-red-500/20 text-red-400 border-red-500/30', icon: XCircle, label: 'Negada' },
     };
-    const config = statusConfig[status] || statusConfig.pending;
+    const config = statusConfig[status] || statusConfig["pending"];
     const IconComponent = config.icon;
     return (
       <Badge className={`${config.className} border flex items-center gap-1`}>
