@@ -116,6 +116,7 @@ interface Upsell {
 
 interface CheckoutTheme2Props {
   checkout: any;
+  offerId?: string;
   offers?: any[];
   orderBumps?: any[];
   upsells?: Upsell[];
@@ -125,7 +126,7 @@ interface CheckoutTheme2Props {
   onPaymentComplete?: (data: { customerData: any; selectedOffers: string[]; totalAmount: number }) => void;
 }
 
-export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells = [], testimonials = [], purchaseNotifications = [], isMockup = false, onPaymentComplete }: CheckoutTheme2Props) => {
+export const CheckoutTheme2 = ({ checkout, offerId = "", offers = [], orderBumps = [], upsells = [], testimonials = [], purchaseNotifications = [], isMockup = false, onPaymentComplete }: CheckoutTheme2Props) => {
   const isInternational = !!checkout?.is_international;
   const baseCurrency = (checkout?.stripe_currency || 'USD').toUpperCase();
   const intlPrice = Number(checkout?.stripe_price || 0);
@@ -682,6 +683,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
           body: { 
             amount: totalAmount, 
             checkoutId: checkout.id,
+          offerId,
             customerName: customerData.name,
             customerEmail: emailValue,
             customerPhone: phoneValue,
@@ -717,6 +719,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       const { data: paymentResult, error: paymentError } = await invokeEmpire('process-payment', {
         body: {
           checkoutId: checkout.id,
+          offerId,
           customerName: customerData.name,
           customerEmail: emailValue,
           customerPhone: phoneValue,
@@ -811,6 +814,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       const formData = new FormData();
       formData.append('file', file);
       formData.append('checkoutId', checkout?.id ?? '');
+      formData.append('offerId', offerId);
       formData.append('customerName', customerData.name);
       formData.append('customerEmail', emailValue || '');
       formData.append('customerPhone', phoneValue);

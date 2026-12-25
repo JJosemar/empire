@@ -9,6 +9,7 @@ import type { ReceiptAIResult, ReceiptFileType, ReceiptSubmissionResult } from '
 interface SubmitReceiptInput {
   file: File;
   checkoutId: string;
+  offerId: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -160,13 +161,21 @@ export async function submitPublicReceipt(input: SubmitReceiptInput): Promise<Re
   const { data: checkout, error: checkoutError } = await supabaseAdmin.from('checkouts').select('id, user_id, name, price, whatsapp, payment_entity, payment_reference').eq('id', input.checkoutId).maybeSingle();
   if (checkoutError || !checkout) throw new Error('Checkout não encontrado.');
 
+  let basePrice = Number(checkout.price);
+  if (input.offerId) {
+    const { data: offer, error: offerError } = await supabaseAdmin.from('offers').select('price').eq('id', input.offerId).eq('checkout_id', checkout.id).maybeSingle();
+    if (offerError || !offer) throw new Error('Oferta não encontrada neste checkout.');
+    basePrice = Number(offer.price);
+  }
+  if (!Number.isFinite(basePrice) || basePrice <= 0) throw new Error('Preço da oferta inválido.');
+
   let selectedOffers: { id: string; name: string; value: number }[] = [];
   if (input.selectedOfferIds.length > 0) {
     const { data: bumps, error: bumpsError } = await supabaseAdmin.from('orderbumps').select('id, name, value').eq('checkout_id', checkout.id).eq('active', true).in('id', input.selectedOfferIds);
     if (bumpsError) throw new Error('Não foi possível confirmar as ofertas.');
     selectedOffers = bumps || [];
   }
-  const amount = Number(checkout.price) + selectedOffers.reduce((total, offer) => total + Number(offer.value), 0);
+  const amount = basePrice + selectedOffers.reduce((total, offer) => total + Number(offer.value), 0);
   const expected = {
     amount,
     reference: input.paymentMethod === 'express' ? (checkout.whatsapp || '').replace(/\s/g, '') : (checkout.payment_reference || ''),

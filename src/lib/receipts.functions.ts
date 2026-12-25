@@ -9,6 +9,7 @@ const submissionSchema = z.object({
     .refine((file) => file.size <= RECEIPT_MAX_FILE_SIZE, 'O ficheiro excede 10 MB.')
     .refine((file) => RECEIPT_FILE_TYPES.includes(file.type as (typeof RECEIPT_FILE_TYPES)[number]), 'Formato não suportado.'),
   checkoutId: z.string().uuid(),
+  offerId: z.union([z.literal(""), z.string().uuid()]).default(""),
   customerName: z.string().trim().min(1).max(200),
   customerEmail: z.string().trim().max(320),
   customerPhone: z.string().trim().min(1).max(50),
@@ -38,6 +39,7 @@ export const submitReceipt = createServerFn({ method: 'POST' })
     return submissionSchema.parse({
       file,
       checkoutId: formText(data, 'checkoutId'),
+      offerId: formText(data, 'offerId'),
       customerName: formText(data, 'customerName'),
       customerEmail: formText(data, 'customerEmail'),
       customerPhone: formText(data, 'customerPhone'),

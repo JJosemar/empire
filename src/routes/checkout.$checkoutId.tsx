@@ -977,6 +977,7 @@ const PublicCheckout = () => {
           body: { 
             amount: totalAmount, 
             checkoutId: checkout.id,
+            offerId: currentOffer?.id ?? "",
             customerName: customerData.name,
             customerEmail: emailValue,
             customerPhone: phoneValue,
@@ -1011,6 +1012,7 @@ const PublicCheckout = () => {
       const { data: paymentResult, error: paymentError } = await invokeEmpire('process-payment', {
         body: {
           checkoutId: checkout.id,
+            offerId: currentOffer?.id ?? "",
           customerName: customerData.name,
           customerEmail: emailValue,
           customerPhone: phoneValue,
@@ -1038,6 +1040,7 @@ const PublicCheckout = () => {
           const { data: fallbackTx } = await invokeEmpire('process-payment', {
             body: {
               checkoutId: checkout.id,
+            offerId: currentOffer?.id ?? "",
               customerName: customerData.name,
               customerEmail: emailValue,
               customerPhone: phoneValue,
@@ -1096,6 +1099,7 @@ const PublicCheckout = () => {
         const { data: fallbackTx2 } = await invokeEmpire('process-payment', {
           body: {
             checkoutId: checkout.id,
+            offerId: currentOffer?.id ?? "",
             customerName: customerData.name,
             customerEmail: emailValue,
             customerPhone: phoneValue,
@@ -1367,6 +1371,7 @@ const PublicCheckout = () => {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('checkoutId', checkout.id);
+      formData.append('offerId', currentOffer?.id ?? '');
       formData.append('customerName', customerData.name);
       formData.append('customerEmail', customerData.email || '');
       formData.append('customerPhone', customerData.phone);
@@ -1549,6 +1554,7 @@ const PublicCheckout = () => {
       <>
         <CheckoutTheme2 
           checkout={checkout} 
+          offerId={currentOffer?.id ?? ""}
           orderBumps={orderBumps}
           upsells={upsells}
           testimonials={testimonials}

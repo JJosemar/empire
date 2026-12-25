@@ -1,5 +1,11 @@
 # Empire Checkout — trabalho atual
 
+## Preço das ofertas no checkout
+
+- [x] Enviar a oferta selecionada nos dois checkouts e nos comprovativos.
+- [x] Validar a pertença da oferta ao checkout e calcular com o preço guardado da oferta.
+- [ ] Confirmação funcional: aguarda autorização do proprietário (sem abrir nem testar).
+
 ## Aprovar ou rejeitar todas as vendas pendentes
 
 - [x] Botões Aprovar e Rejeitar em todas as vendas pendentes, com ou sem comprovativo (vendedor e administrador).

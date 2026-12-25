@@ -40,6 +40,7 @@ export const handler = async (req) => {
     const paymentRequest = await req.json();
     const {
       checkoutId,
+      offerId,
       customerName,
       customerEmail,
       customerPhone,
@@ -58,6 +59,16 @@ export const handler = async (req) => {
       return new Response(JSON.stringify({ success: false, error: "Invalid selected offers" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     let serverAmount = Number(checkout.price);
+    if (offerId) {
+      if (typeof offerId !== "string") {
+        return new Response(JSON.stringify({ success: false, error: "Invalid checkout offer" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const { data: offer, error: offerError } = await supabaseClient.from("offers").select("price").eq("id", offerId).eq("checkout_id", checkoutId).maybeSingle();
+      if (offerError || !offer) {
+        return new Response(JSON.stringify({ success: false, error: "Offer does not belong to this checkout" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      serverAmount = Number(offer.price);
+    }
     if (!Number.isFinite(serverAmount) || serverAmount <= 0) {
       return new Response(JSON.stringify({ success: false, error: "Checkout price is invalid" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
