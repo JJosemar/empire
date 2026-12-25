@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { reviewReceipt } from "@/lib/receipts.functions";
+import { reviewReceipt, reviewTransaction } from "@/lib/receipts.functions";
 import { ReceiptDecisionBadge, ReceiptFileLink } from "@/components/receipts/ReceiptReview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -60,6 +60,7 @@ const Receipts = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const reviewReceiptFn = useServerFn(reviewReceipt);
+  const reviewTransactionFn = useServerFn(reviewTransaction);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [selectedMethod, setSelectedMethod] = useState("all");
@@ -122,7 +123,8 @@ const Receipts = () => {
   }, []);
 
   useEffect(() => {
-    if (user?.id) {
+    if (!user?.id) return undefined;
+    {
       loadReceipts(true);
       
       // Auto-cancel pending sales older than 24 hours (run once per session, non-blocking)
@@ -340,7 +342,8 @@ const Receipts = () => {
           script.onerror = () => reject(new Error('Facebook Pixel script failed'));
           
           const firstScript = document.getElementsByTagName('script')[0];
-          firstScript.parentNode?.insertBefore(script, firstScript);
+          if (firstScript?.parentNode) firstScript.parentNode.insertBefore(script, firstScript);
+          else document.head.appendChild(script);
         });
       }
 
@@ -477,6 +480,27 @@ const Receipts = () => {
       toast({
         title: "Erro ao aprovar venda",
         description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Vendas pendentes sem comprovativo: decisão manual no servidor, com os mesmos eventos.
+  const handleReviewTransaction = async (sale: any, decision: 'approved' | 'rejected') => {
+    try {
+      await reviewTransactionFn({ data: { transactionId: sale.id, decision, eventSourceUrl: window.location.href } });
+      if (decision === 'approved') trackPurchaseEvent(sale);
+      toast({
+        title: decision === 'approved' ? "Venda aprovada!" : "Venda rejeitada",
+        description: decision === 'approved'
+          ? "A venda foi validada e enviada à Meta, aos webhooks e à UTMify."
+          : "A venda foi marcada como rejeitada.",
+      });
+      await loadReceipts(true);
+    } catch (error) {
+      toast({
+        title: decision === 'approved' ? "Erro ao aprovar venda" : "Erro ao rejeitar venda",
+        description: error instanceof Error ? error.message : "Tente novamente.",
         variant: "destructive",
       });
     }
@@ -1124,13 +1148,13 @@ const Receipts = () => {
                       <td className="py-3 px-4">
                         <div className="flex items-center justify-center gap-2">
                           {receipt.file_path && <ReceiptFileLink receiptId={receipt.id} />}
-                          {(receipt.file_path || receipt.file_url) && (receipt.status === "aguardando" || receipt.status === "pending") && (
+                          {(receipt.status === "aguardando" || receipt.status === "pending") && (
                             <>
                               <Button
                                 variant="default"
                                 size="sm"
                                 className="empire-button flex items-center gap-2"
-                                onClick={() => handleApproveReceipt(receipt.id)}
+                                onClick={() => receipt.type === 'transaction' ? handleReviewTransaction(receipt, 'approved') : handleApproveReceipt(receipt.id)}
                               >
                                 <CheckCircle className="w-4 h-4" />
                                 Aprovar
@@ -1139,7 +1163,7 @@ const Receipts = () => {
                                 variant="destructive"
                                 size="sm"
                                 className="flex items-center gap-2"
-                                onClick={() => handleRejectReceipt(receipt.id)}
+                                onClick={() => receipt.type === 'transaction' ? handleReviewTransaction(receipt, 'rejected') : handleRejectReceipt(receipt.id)}
                               >
                                 <XCircle className="w-4 h-4" />
                                 Rejeitar

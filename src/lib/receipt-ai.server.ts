@@ -82,8 +82,8 @@ Usa texto vazio quando um campo não estiver visível. A confiança deve ser um 
   return analysisSchema.parse(JSON.parse(output));
 }
 
-function parseAmount(value: string): number | null {
-  let normalized = value.replace(/[^0-9,.-]/g, '').trim();
+export function parseAmount(value: string): number | null {
+  let normalized = value.replace(/[^0-9,.-]/g, '').replace(/[.,-]+$/, '');
   if (!normalized) return null;
   const comma = normalized.lastIndexOf(',');
   const dot = normalized.lastIndexOf('.');
@@ -91,8 +91,10 @@ function parseAmount(value: string): number | null {
     normalized = comma > dot
       ? normalized.replace(/\./g, '').replace(',', '.')
       : normalized.replace(/,/g, '');
-  } else if (comma >= 0) {
-    normalized = normalized.replace(',', '.');
+  } else if (comma >= 0 || dot >= 0) {
+    // A single kind of separator followed by exactly three digits groups thousands ("15.000", "1,250,000").
+    const thousands = /^-?\d{1,3}([.,]\d{3})+$/.test(normalized);
+    normalized = thousands ? normalized.replace(/[.,]/g, '') : normalized.replace(',', '.');
   }
   const amount = Number(normalized);
   return Number.isFinite(amount) ? amount : null;
@@ -102,19 +104,32 @@ function normalizeIdentifier(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^0+/, '');
 }
 
-function referenceMatches(extracted: string, expected: string, method: 'express' | 'reference'): boolean {
+function digitsOnly(value: string): string {
+  return value.replace(/\D/g, '').replace(/^0+/, '');
+}
+
+function identifierMatches(extracted: string, expected: string): boolean {
   const extractedNorm = normalizeIdentifier(extracted);
   const expectedNorm = normalizeIdentifier(expected);
   if (!extractedNorm || !expectedNorm) return false;
   if (extractedNorm === expectedNorm) return true;
-  return method === 'express' && expectedNorm.length >= 9 && extractedNorm.endsWith(expectedNorm);
+  // Numeric identifiers: ignore labels and formatting around the digits ("Ref: 123 456 789").
+  const expectedDigits = digitsOnly(expected);
+  return /^\d+$/.test(expectedNorm) && expectedDigits.length > 0 && digitsOnly(extracted) === expectedDigits;
+}
+
+export function referenceMatches(extracted: string, expected: string, method: 'express' | 'reference'): boolean {
+  if (identifierMatches(extracted, expected)) return true;
+  // Express phone numbers may carry a country prefix on the receipt.
+  const expectedDigits = digitsOnly(expected);
+  return method === 'express' && expectedDigits.length >= 9 && digitsOnly(extracted).endsWith(expectedDigits);
 }
 
 export function getAutomaticDecision(result: ReceiptAIResult, expected: ExpectedReceiptData) {
   const extractedAmount = parseAmount(result.amount);
   const amountMatches = extractedAmount !== null && Math.abs(extractedAmount - expected.amount) < 0.01;
   const referenceOk = referenceMatches(result.reference, expected.reference, expected.paymentMethod);
-  const entityOk = expected.paymentMethod === 'express' || normalizeIdentifier(result.entity) === normalizeIdentifier(expected.entity);
+  const entityOk = expected.paymentMethod === 'express' || identifierMatches(result.entity, expected.entity);
   const checks = [amountMatches, referenceOk, entityOk, result.payment_confirmed, !result.suspicious, result.confidence >= 85];
   const approve = checks.every(Boolean) && Boolean(expected.reference) && Number(expected.amount) > 0;
   if (approve) return { approve: true, reason: `Aprovado pela IA: ${result.reason}` };

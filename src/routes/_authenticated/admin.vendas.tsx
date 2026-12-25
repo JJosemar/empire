@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { reviewReceipt } from "@/lib/receipts.functions";
+import { reviewReceipt, reviewTransaction } from "@/lib/receipts.functions";
 import { ReceiptAnalysisCard, ReceiptDecisionBadge, ReceiptFileLink } from "@/components/receipts/ReceiptReview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -50,6 +50,7 @@ interface ReceiptWithDetails {
   decision_source: string | null;
   created_at: string | null;
   checkout_id: string;
+  kind?: "transaction";
   checkouts: {
     name: string;
     user_id: string;
@@ -68,6 +69,7 @@ const AdminSales = () => {
   const [selectedReceipt, setSelectedReceipt] = useState<ReceiptWithDetails | null>(null);
   const { toast } = useToast();
   const reviewReceiptFn = useServerFn(reviewReceipt);
+  const reviewTransactionFn = useServerFn(reviewTransaction);
 
   useEffect(() => {
     fetchReceipts();
@@ -84,7 +86,32 @@ const AdminSales = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setReceipts(data as any || []);
+
+      // Vendas pendentes sem comprovativo, para também poderem ser aprovadas ou rejeitadas.
+      const { data: pendingTx, error: txError } = await supabase
+        .from('transactions')
+        .select(`
+          id, customer_name, customer_email, customer_phone, amount, status, created_at, checkout_id,
+          checkouts(name, user_id, profiles(full_name))
+        `)
+        .in('status', ['pending', 'aguardando'])
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(500);
+      if (txError) console.error('Error fetching pending transactions:', txError);
+
+      const receiptRows: any[] = data || [];
+      const receiptKeys = new Set(receiptRows.map((r) => `${r.checkout_id}::${r.customer_phone}`));
+      const txRows = (pendingTx || [])
+        .filter((t: any) => !receiptKeys.has(`${t.checkout_id}::${t.customer_phone}`))
+        .map((t: any) => ({
+          ...t, kind: 'transaction', file_url: null, file_path: null, analysis_status: 'not_applicable',
+          analysis_confidence: null, analysis_reason: null, analysis_data: null, decision_source: null,
+        }));
+      const merged = [...receiptRows, ...txRows].toSorted(
+        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime(),
+      );
+      setReceipts(merged);
     } catch (error) {
       console.error('Error fetching receipts:', error);
     } finally {
@@ -94,7 +121,12 @@ const AdminSales = () => {
 
   const updateReceiptStatus = async (receiptId: string, decision: 'approved' | 'rejected') => {
     try {
-      await reviewReceiptFn({ data: { receiptId, decision, eventSourceUrl: window.location.href } });
+      const sale = receipts.find((r) => r.id === receiptId);
+      if (sale?.kind === 'transaction') {
+        await reviewTransactionFn({ data: { transactionId: receiptId, decision, eventSourceUrl: window.location.href } });
+      } else {
+        await reviewReceiptFn({ data: { receiptId, decision, eventSourceUrl: window.location.href } });
+      }
 
       toast({
         title: `Venda ${decision === 'approved' ? 'aprovada' : 'rejeitada'} com sucesso`
@@ -158,7 +190,7 @@ const AdminSales = () => {
       denied: { className: 'bg-red-500/20 text-red-400 border-red-500/30', icon: XCircle, label: 'Negado' },
       cancelled: { className: 'bg-orange-500/20 text-orange-400 border-orange-500/30', icon: Ban, label: 'Cancelado' },
     };
-    const config = statusConfig[status || 'pending'] || statusConfig["pending"];
+    const config = statusConfig[status || 'pending'] ?? { className: 'bg-amber-500/20 text-amber-400 border-amber-500/30', icon: Clock, label: 'Pendente' };
     const IconComponent = config.icon;
     return (
       <Badge className={`${config.className} border flex items-center gap-1`}>

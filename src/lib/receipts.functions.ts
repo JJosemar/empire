@@ -63,6 +63,18 @@ export const reviewReceipt = createServerFn({ method: 'POST' })
     return reviewReceiptDecision(context.supabase, context.userId, data);
   });
 
+export const reviewTransaction = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    transactionId: z.string().uuid(),
+    decision: z.enum(['approved', 'rejected']),
+    eventSourceUrl: z.union([z.literal(''), z.string().url().max(2000)]).default(''),
+  }))
+  .handler(async ({ data, context }) => {
+    const { reviewTransactionDecision } = await import('./receipts.server');
+    return reviewTransactionDecision(context.supabase, context.userId, data);
+  });
+
 export const createReceiptFileLink = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ receiptId: z.string().uuid() }))

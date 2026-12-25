@@ -276,3 +276,63 @@ export async function createPrivateReceiptLink(supabase: SupabaseClient<Database
   if (error || !data?.signedUrl) throw new Error('Não foi possível abrir o ficheiro.');
   return { url: data.signedUrl, fileName: receipt.file_name || 'comprovativo' };
 }
+
+interface TransactionReviewInput {
+  transactionId: string;
+  decision: 'approved' | 'rejected';
+  eventSourceUrl: string;
+}
+
+const PENDING_STATUSES = ['pending', 'aguardando'];
+
+/** Decide a pending sale that has no uploaded receipt: records it as a manually reviewed receipt, once. */
+export async function reviewTransactionDecision(supabase: SupabaseClient<Database>, userId: string, input: TransactionReviewInput) {
+  const { data: tx } = await supabase.from('transactions')
+    .select('id, checkout_id, customer_name, customer_email, customer_phone, amount, status, selected_offers')
+    .eq('id', input.transactionId).maybeSingle();
+  if (!tx) throw new Error('Venda não encontrada ou sem acesso.');
+  await assertCheckoutAccess(supabase, userId, tx.checkout_id);
+
+  const approved = input.decision === 'approved';
+  const now = new Date().toISOString();
+  // Atomic claim: only one caller moves the sale out of the pending state.
+  const { data: claimed } = await supabaseAdmin.from('transactions')
+    .update({ status: approved ? 'approved' : 'rejected' })
+    .eq('id', tx.id).in('status', PENDING_STATUSES).select('id').maybeSingle();
+  if (!claimed) throw new Error('Esta venda já foi decidida.');
+
+  const { data: receipt, error } = await supabaseAdmin.from('receipts').insert({
+    checkout_id: tx.checkout_id,
+    customer_name: tx.customer_name,
+    customer_email: tx.customer_email,
+    customer_phone: tx.customer_phone,
+    amount: tx.amount,
+    selected_offers: tx.selected_offers ?? [],
+    status: approved ? 'validated' : 'rejected',
+    analysis_status: 'not_applicable',
+    analysis_reason: 'Venda sem comprovativo anexado; decisão manual.',
+    decision_source: 'manual',
+    reviewed_by: userId,
+    reviewed_at: now,
+    integrations_triggered_at: approved ? now : null,
+  }).select('id').single();
+  if (error || !receipt) {
+    await supabaseAdmin.from('transactions').update({ status: tx.status }).eq('id', tx.id);
+    throw new Error('Não foi possível registar a decisão.');
+  }
+
+  if (approved) {
+    await finalizeApproval(receipt.id, input.eventSourceUrl || undefined);
+  } else {
+    try {
+      await callLegacyService('notify-webhook', { receiptId: receipt.id, eventType: 'purchase_failed' });
+    } catch {
+      console.error('Falha na integração de rejeição.');
+    }
+  }
+  // The sale now lives in receipts; remove the pending duplicates after the integrations read their tracking data.
+  const { error: cleanupError } = await supabaseAdmin.from('transactions').delete()
+    .eq('checkout_id', tx.checkout_id).eq('customer_phone', tx.customer_phone).in('status', [...PENDING_STATUSES, 'approved', 'rejected']);
+  if (cleanupError) console.error('Falha ao limpar a venda pendente:', cleanupError.code);
+  return { receiptId: receipt.id, status: approved ? 'validated' : 'rejected' };
+}

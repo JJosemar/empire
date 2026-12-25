@@ -1,5 +1,12 @@
 # Empire Checkout — trabalho atual
 
+## Aprovar ou rejeitar todas as vendas pendentes
+
+- [x] Botões Aprovar e Rejeitar em todas as vendas pendentes, com ou sem comprovativo (vendedor e administrador).
+- [x] Aprovação manual envia Meta, webhooks e UTMify a partir do servidor.
+- [x] Regra da IA tolera diferenças de formato no valor e na referência.
+- [ ] Verificação funcional e execução dos testes: aguarda autorização do proprietário.
+
 ## Comprovativos públicos com IA
 
 - [x] Registar todos os envios como pendentes antes da análise.
