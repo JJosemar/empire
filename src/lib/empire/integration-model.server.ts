@@ -1,5 +1,5 @@
 import { generateChatCompletion, GatewayError, type RequestFor } from '@lovable.dev/ai-gateway';
-type ModelRequest = RequestFor<'chat-completions', 'google/gemini-3.8-flash'>;
+type ModelRequest = Extract<RequestFor<'chat-completions'>, { model: 'google/gemini-3.8-flash' }>;
 interface IntegrationPrompt {
  systemPrompt: string;
  userMessage: ModelRequest['messages'][number]['content'];

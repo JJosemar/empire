@@ -33,7 +33,7 @@ export function AdminPrivacyProvider({ children }: { children: ReactNode }) {
     if (!isDataHidden) return email;
     const [local, domain] = email.split('@');
     if (!domain) return maskText(email);
-    return local.slice(0, 2) + '*****@' + domain;
+    return (local ?? '').slice(0, 2) + '*****@' + domain;
   };
 
   const maskPhone = (phone: string | null | undefined): string => {

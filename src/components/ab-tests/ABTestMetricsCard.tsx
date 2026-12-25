@@ -58,6 +58,7 @@ function detectAlerts(testType: string, variations: VariationMetrics[]): ABTestA
   
   const control = variations.find(v => v.isControl) || variations[0];
   const variant = variations.find(v => !v.isControl) || variations[1];
+  if (!control || !variant) return alerts;
   
   if (testType === 'orderbump') {
     // Check if orderbump increases but main conversion drops

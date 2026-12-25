@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useEffect } from "react";
 import {
   FileText,
@@ -180,7 +181,7 @@ const AdobeCredentialsSection = () => {
 
       if (editingCredential) {
         // Update existing
-        const updateData: Record<string, unknown> = {
+        const updateData: TablesUpdate<"api_credentials"> = {
           credential_name: formData.credential_name,
           client_id: formData.client_id,
           organization_id: formData.organization_id || null,

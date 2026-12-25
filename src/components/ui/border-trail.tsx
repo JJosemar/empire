@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { motion, type Transition, type Easing } from 'framer-motion';
+import { motion, type MotionStyle, type Transition, type Easing } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 type BorderTrailProps = {
@@ -9,7 +9,7 @@ type BorderTrailProps = {
   transition?: Transition;
   delay?: number;
   onAnimationComplete?: () => void;
-  style?: React.CSSProperties;
+  style?: MotionStyle;
 };
 
 export function BorderTrail({

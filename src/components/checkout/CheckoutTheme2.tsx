@@ -251,7 +251,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
   // Helper: read cookie by name
   const getCookie = (name: string): string | null => {
     const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-    return match ? decodeURIComponent(match[1]) : null;
+    return match?.[1] ? decodeURIComponent(match[1]) : null;
   };
 
   // Helper: read tracking param with priority: initialRef > sessionStorage > cookies > URL
@@ -327,7 +327,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
       const data = imageData.data;
       
       for (let i = 3; i < data.length; i += 4) {
-        if (data[i] < 255) return true;
+        if ((data[i] ?? 255) < 255) return true;
       }
       return false;
     } catch {
@@ -373,6 +373,7 @@ export const CheckoutTheme2 = ({ checkout, offers = [], orderBumps = [], upsells
 
     const showNextNotification = () => {
       const notification = purchaseNotifications[notificationIndexRef.current];
+      if (!notification) return;
       splashedNotifRef.current?.createNotification(
         'success',
         notification.customer_name,

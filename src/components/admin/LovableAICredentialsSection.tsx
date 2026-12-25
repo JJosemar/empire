@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { invokeEmpire } from "@/lib/empire-invoke";
 import { useState, useEffect } from "react";
 import {
@@ -174,7 +175,7 @@ const LovableAICredentialsSection = () => {
       }
 
       if (editingCredential) {
-        const updateData: Record<string, unknown> = {
+        const updateData: TablesUpdate<"api_credentials"> = {
           credential_name: formData.credential_name,
           client_id: formData.client_id,
           is_primary: formData.is_primary,

@@ -75,7 +75,7 @@ export function useSubscription() {
       if (subData) {
         // Check if subscription is active and not expired
         const isActive = subData.status === 'active' && 
-          subData.expires_at && 
+          subData.expires_at !== null && 
           new Date(subData.expires_at) > new Date();
         
         setHasActivePlan(isActive);

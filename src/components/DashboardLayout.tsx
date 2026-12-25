@@ -168,7 +168,7 @@ const DashboardLayout = () => {
       const { data, error } = await supabase
         .from("profiles")
         .select("full_name, monthly_goal, avatar_url")
-        .eq("id", user?.id)
+        .eq("id", user?.id ?? "")
         .maybeSingle();
 
       if (error) throw error;
@@ -555,7 +555,7 @@ const DashboardLayout = () => {
         {/* No Plan Alert - Fixed warning for users without active plan */}
         <NoPlanAlert 
           hasActivePlan={hasActivePlan}
-          isTrialActive={isTrialActive}
+          isTrialActive={isTrialActive ?? false}
           isAdmin={isAdmin}
         />
 

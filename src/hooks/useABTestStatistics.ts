@@ -257,6 +257,9 @@ export function determineWinner(
   }
 
   const control = variationsWithStats.find((v) => v.isControl) || variationsWithStats[0];
+  if (!control) {
+    return { winnerId: null, reason: 'Necessário pelo menos 2 variações' };
+  }
   const variations = variationsWithStats.filter((v) => v.id !== control.id);
 
   let bestVariation = control;

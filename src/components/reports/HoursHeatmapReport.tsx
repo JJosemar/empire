@@ -21,7 +21,8 @@ const HoursHeatmapReportInner = ({ accesses, receipts }: HoursHeatmapReportProps
       const date = new Date(access.accessed_at);
       const day = date.getDay();
       const hour = date.getHours();
-      grid[day][hour]++;
+      const row = grid[day];
+      if (row) row[hour] = (row[hour] ?? 0) + 1;
     });
 
     // Count validated sales per hour/day
@@ -30,7 +31,8 @@ const HoursHeatmapReportInner = ({ accesses, receipts }: HoursHeatmapReportProps
       const date = new Date(receipt.created_at);
       const day = date.getDay();
       const hour = date.getHours();
-      salesGrid[day][hour]++;
+      const salesRow = salesGrid[day];
+      if (salesRow) salesRow[hour] = (salesRow[hour] ?? 0) + 1;
     });
 
     // Find max for color scaling
@@ -39,8 +41,8 @@ const HoursHeatmapReportInner = ({ accesses, receipts }: HoursHeatmapReportProps
 
     // Calculate hourly totals
     const hourlyTotals = HOURS.map(hour => {
-      const totalAccesses = DAYS.reduce((sum, _, day) => sum + grid[day][hour], 0);
-      const totalSales = DAYS.reduce((sum, _, day) => sum + salesGrid[day][hour], 0);
+      const totalAccesses = DAYS.reduce((sum, _, day) => sum + (grid[day]?.[hour] ?? 0), 0);
+      const totalSales = DAYS.reduce((sum, _, day) => sum + (salesGrid[day]?.[hour] ?? 0), 0);
       return { hour, accesses: totalAccesses, sales: totalSales };
     });
 
@@ -146,8 +148,8 @@ const HoursHeatmapReportInner = ({ accesses, receipts }: HoursHeatmapReportProps
                     {HOURS.map(hour => (
                       <div
                         key={hour}
-                        className={`flex-1 h-5 sm:h-6 rounded-sm ${getHeatColor(heatmapData.grid[dayIndex][hour], heatmapData.maxAccesses)} transition-colors`}
-                        title={`${day} ${formatHour(hour)}: ${heatmapData.grid[dayIndex][hour]} acessos`}
+                        className={`flex-1 h-5 sm:h-6 rounded-sm ${getHeatColor(heatmapData.grid[dayIndex]?.[hour] ?? 0, heatmapData.maxAccesses)} transition-colors`}
+                        title={`${day} ${formatHour(hour)}: ${heatmapData.grid[dayIndex]?.[hour] ?? 0} acessos`}
                       />
                     ))}
                   </div>
